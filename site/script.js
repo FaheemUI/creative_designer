@@ -1119,12 +1119,17 @@ document.addEventListener('DOMContentLoaded', () => {
       ['assets/logos/figma.svg', 'Figma'],
       ['assets/logos/photoshop.svg', 'Photoshop'],
       ['assets/logos/illustrator.svg', 'Illustrator'],
+      ['assets/logos/canva.png', 'Canva'],
       ['assets/logos/aftereffects.svg', 'After Effects'],
       ['assets/logos/premiere.svg', 'Premiere Pro'],
       ['assets/logos/davinci.svg', 'DaVinci'],
+      ['assets/logos/capcut.svg', 'CapCut'],
       ['assets/logos/chatgpt.svg', 'ChatGPT'],
       ['assets/logos/claude.svg', 'Claude'],
       ['assets/logos/gemini.svg', 'Gemini'],
+      ['assets/logos/cursor.svg', 'Cursor'],
+      ['assets/logos/opencode.svg', 'OpenCode'],
+      ['assets/logos/freebuff.png', 'Freebuff'],
       ['assets/logos/higgsfield.png', 'Higgsfield'],
       ['assets/logos/antigravity.svg', 'Antigravity']
     ].map(([src, label]) => {
@@ -1297,12 +1302,16 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!running) return;
       raf = requestAnimationFrame(loop);
 
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const accentRGB = isLight ? '138,106,63' : '217,195,163';
+      const accentColor = isLight ? '#8a6a3f' : ACCENT;
+
       // Clear
-      ctx.fillStyle = BG;
+      ctx.fillStyle = isLight ? '#f8f7f3' : BG;
       ctx.fillRect(0, 0, W, H);
 
       // Grid lines
-      ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+      ctx.strokeStyle = isLight ? 'rgba(10,10,11,0.055)' : 'rgba(255,255,255,0.03)';
       ctx.lineWidth = 1;
       for (let gx = 0; gx < W; gx += W / 8) {
         ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
@@ -1359,11 +1368,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const glow = 6 + Math.sin(t.pulse) * 3;
         ctx.beginPath();
         ctx.arc(t.x, t.y, t.size, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(250, 248, 243, 0.96)';
+        ctx.fillStyle = isLight ? '#ffffff' : 'rgba(250, 248, 243, 0.96)';
         ctx.fill();
-        ctx.shadowColor = t.hue;
+        ctx.shadowColor = isLight ? 'rgba(10,10,11,0.16)' : t.hue;
         ctx.shadowBlur  = glow;
-        ctx.strokeStyle = t.hue;
+        ctx.strokeStyle = isLight ? 'rgba(138,106,63,0.65)' : t.hue;
         ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.shadowBlur = 0;
@@ -1391,24 +1400,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
         ctx.beginPath();
         ctx.arc(s.x, s.y, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(217,195,163,${s.alpha})`;
+        ctx.fillStyle = `rgba(${accentRGB},${s.alpha})`;
         ctx.fill();
       }
 
       // Draw paddle
       const pr = paddle.h / 2;
       const gradient = ctx.createLinearGradient(px - paddle.w / 2, 0, px + paddle.w / 2, 0);
-      gradient.addColorStop(0, 'rgba(217,195,163,0.1)');
-      gradient.addColorStop(0.5, 'rgba(217,195,163,0.75)');
-      gradient.addColorStop(1, 'rgba(217,195,163,0.1)');
+      gradient.addColorStop(0, `rgba(${accentRGB},0.16)`);
+      gradient.addColorStop(0.5, `rgba(${accentRGB},0.85)`);
+      gradient.addColorStop(1, `rgba(${accentRGB},0.16)`);
 
-      ctx.shadowColor = ACCENT;
-      ctx.shadowBlur  = 14;
+      ctx.shadowColor = accentColor;
+      ctx.shadowBlur  = isLight ? 8 : 14;
       ctx.beginPath();
       ctx.roundRect(px - paddle.w / 2, py, paddle.w, paddle.h, pr);
       ctx.fillStyle = gradient;
       ctx.fill();
-      ctx.strokeStyle = `rgba(217,195,163,0.9)`;
+      ctx.strokeStyle = `rgba(${accentRGB},0.92)`;
       ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.shadowBlur = 0;
@@ -3261,10 +3270,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const designSlot = homeIntro.querySelector('[data-slot="slot-design"]');
     const motionSlot = homeIntro.querySelector('[data-slot="slot-motion"]');
 
-    if (designSlot) cycleSlot(designSlot, 120, 155);
-    if (motionSlot) cycleSlot(motionSlot, 460, 120);
+    if (designSlot) cycleSlot(designSlot, 120, 125);
+    if (motionSlot) cycleSlot(motionSlot, 440, 95);
 
     // Hold the settled wordmark + tool accents briefly, then lift to reveal hero
-    schedule(dismissIntro, 2280);
+    schedule(dismissIntro, 2400);
   }
 });

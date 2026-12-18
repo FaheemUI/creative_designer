@@ -1270,6 +1270,10 @@ html[data-theme='light'] .theme-toggle {
   filter: grayscale(1) brightness(0) invert(0.85);
 }
 
+.tool-chip__logo--round {
+  border-radius: 4px;
+}
+
 /* Home & skills: three tool rows scrolling in alternating directions
    (right-to-left, left-to-right, right-to-left) with an edge fade */
 @media (max-width: 720px) {
@@ -4020,6 +4024,40 @@ html[data-theme='light'] .reward-toast .btn--ghost {
 
 html[data-theme='light'] .reward-toast .btn--ghost {
   border-color: rgba(244, 244, 240, 0.35);
+}
+
+/* Mini-game (#hero-game) light-theme surfaces & readable inner controls */
+html[data-theme='light'] .game-wrap {
+  background: #f8f7f3;
+  border-color: rgba(10, 10, 11, 0.14);
+}
+
+html[data-theme='light'] .game-screen {
+  background: rgba(248, 247, 243, 0.9);
+  color: var(--text);
+}
+
+html[data-theme='light'] .game-screen__title,
+html[data-theme='light'] .hud-val {
+  color: #16161a;
+}
+
+html[data-theme='light'] .game-screen__sub {
+  color: #4d4d56;
+}
+
+html[data-theme='light'] .game-screen .mono-label,
+html[data-theme='light'] .game-hud .mono-label {
+  color: #5e5e66;
+}
+
+html[data-theme='light'] .pip {
+  background: rgba(10, 10, 11, 0.2);
+}
+
+html[data-theme='light'] .pip.is-alive {
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(138, 106, 63, 0.45);
 }
 
 /* Scroll rail dot */
