@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faheem J &mdash; Creative Designer | UI/UX, Brand &amp; Multimedia</title>
+  <meta name="description" content="Portfolio of Faheem J &mdash; Creative Designer specializing in UI/UX design, brand identity, graphic design, video editing, and motion graphics." />
+
+  <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+  <script>
+    /* Restore the saved theme before first paint (no flash of the wrong theme) */
+    try {
+      if (localStorage.getItem('fj-theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+    document.documentElement.classList.add('is-intro-active');
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261218c" />
+</head>
+<body>
+  <!-- Home Entry Kinetic Intro (uses tools from Skills & Tools page) -->
+  <div class="home-intro" id="home-intro" role="dialog" aria-label="Loading Faheem J portfolio">
+    <div class="home-intro__stage" aria-hidden="true">
+      <div class="intro-line intro-line--top">
+        <span class="intro-glyph intro-glyph--drop" style="--d: 0.04s">D</span>
+
+        <span class="intro-slot" data-slot="slot-design" style="--d: 0.12s">
+          <span class="intro-slot__burst">
+            <img src="assets/logos/illustrator.svg" alt="" class="intro-slot__logo" />
+            <img src="assets/logos/photoshop.svg" alt="" class="intro-slot__logo" />
+            <img src="assets/logos/adobeindesign.svg" alt="" class="intro-slot__logo" />
+          </span>
+          <span class="intro-glyph intro-slot__char">e</span>
+          <span class="intro-float intro-float--claude">
+            <img src="assets/logos/claude.svg" alt="" />
+          </span>
+        </span>
+
+        <span class="intro-glyph intro-glyph--stretch" style="--d: 0.2s">s</span>
+
+        <span class="intro-slot intro-slot--dot" style="--d: 0.28s">
+          <span class="intro-glyph intro-glyph--hop">&#305;</span>
+          <span class="intro-float intro-float--gemini">
+            <img src="assets/logos/gemini.svg" alt="" />
+          </span>
+        </span>
+
+        <span class="intro-glyph intro-glyph--swing" style="--d: 0.36s">g</span>
+        <span class="intro-glyph intro-glyph--snap" style="--d: 0.44s">n</span>
+      </div>
+
+      <div class="intro-line intro-line--bottom">
+        <span class="intro-glyph intro-glyph--pop" style="--d: 0.26s">e</span>
+        <span class="intro-glyph intro-glyph--pop" style="--d: 0.32s">v</span>
+        <span class="intro-glyph intro-glyph--drop" style="--d: 0.38s">e</span>
+        <span class="intro-glyph intro-glyph--swing" style="--d: 0.44s">r</span>
+        <span class="intro-glyph intro-glyph--stretch" style="--d: 0.5s">y</span>
+
+        <span class="intro-float-inline intro-float-inline--figma" style="--d: 0.56s">
+          <img src="assets/logos/figma.svg" alt="" />
+        </span>
+
+        <span class="intro-glyph intro-glyph--snap" style="--d: 0.6s">t</span>
+
+        <span class="intro-slot" data-slot="slot-motion" style="--d: 0.66s">
+          <span class="intro-slot__burst">
+            <img src="assets/logos/aftereffects.svg" alt="" class="intro-slot__logo" />
+            <img src="assets/logos/premiere.svg" alt="" class="intro-slot__logo" />
+            <img src="assets/logos/davinci.svg" alt="" class="intro-slot__logo tool-chip__logo--dark" />
+            <img src="assets/logos/framer.svg" alt="" class="intro-slot__logo" />
+            <img src="assets/logos/webflow.svg" alt="" class="intro-slot__logo" />
+            <img src="assets/logos/chatgpt.svg" alt="" class="intro-slot__logo tool-chip__logo--invert" />
+            <img src="assets/logos/antigravity.svg" alt="" class="intro-slot__logo" />
+            <img src="assets/logos/higgsfield.png" alt="" class="intro-slot__logo" />
+          </span>
+          <span class="intro-glyph intro-slot__char">h</span>
+          <span class="intro-float intro-float--spline">
+            <img src="assets/logos/spline.png" alt="" />
+          </span>
+        </span>
+
+        <span class="intro-glyph intro-glyph--hop" style="--d: 0.72s">i</span>
+        <span class="intro-glyph intro-glyph--pop" style="--d: 0.78s">n</span>
+        <span class="intro-glyph intro-glyph--roll" style="--d: 0.84s">g</span>
+      </div>
+    </div>
+
+    <div class="home-intro__meta">
+      <span class="mono-label home-intro__caption">Faheem J &middot; UI/UX &middot; Brand &middot; Motion &middot; AI</span>
+      <button type="button" class="mono-label home-intro__skip" id="home-intro-skip">Skip</button>
+    </div>
+  </div>
+
+  <!-- Custom Cursor (Desktop Only) -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__label" id="cursor-label">View</span>
+  </div>
+
+  <!-- Subtle Ambient Grain Overlay -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Floating Section Scroll Navigator (Desktop) -->
+  <aside class="section-rail" aria-label="Section navigation">
+    <a href="#top" class="rail-dot is-active" data-section="top" aria-label="Intro">
+      <span class="rail-dot__label">Intro</span>
+    </a>
+    <a href="#work" class="rail-dot" data-section="work" aria-label="UI/UX">
+      <span class="rail-dot__label">01 UI/UX</span>
+    </a>
+    <a href="#design" class="rail-dot" data-section="design" aria-label="Design">
+      <span class="rail-dot__label">02 Design</span>
+    </a>
+    <a href="#editing" class="rail-dot" data-section="editing" aria-label="Editing">
+      <span class="rail-dot__label">03 Editing</span>
+    </a>
+    <a href="#capabilities" class="rail-dot" data-section="capabilities" aria-label="Skills">
+      <span class="rail-dot__label">04 Skills</span>
+    </a>
+    <a href="#contact" class="rail-dot" data-section="contact" aria-label="Contact">
+      <span class="rail-dot__label">05 Contact</span>
+    </a>
+  </aside>
+
+  <!-- Navigation -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="#top" class="brand" aria-label="Faheem J Home">
+        <img class="brand__mark" src="assets/img/logo.png" alt="" width="30" height="30" />
+        <span class="brand__name">Faheem J</span>
+      </a>
+
+      <div class="header__right">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.2" />
+            <path d="M8 1.2v1.7M8 13.1v1.7M14.8 8h-1.7M2.9 8H1.2M12.8 3.2l-1.2 1.2M4.4 11.6l-1.2 1.2M12.8 12.8l-1.2-1.2M4.4 4.4 3.2 3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.6 9.7A5.7 5.7 0 0 1 6.3 2.4a5.7 5.7 0 1 0 7.3 7.3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button type="button" class="btn btn--ghost btn--sm header-cta" id="open-booking-btn">
+          <span>Schedule Meeting</span>
+        </button>
+
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-overlay">
+          <span class="menu-toggle__lines" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Animated Full-Screen Navigation Overlay -->
+  <div class="nav-overlay" id="nav-overlay" aria-hidden="true">
+    <div class="container nav-overlay__inner">
+      <nav class="nav-overlay__links" aria-label="Primary Navigation">
+        <a href="about.html" class="nav-overlay__link" style="--i: 0">
+          <span class="mono-label">01</span>
+          <span>About</span>
+        </a>
+        <a href="archive.html" class="nav-overlay__link" style="--i: 1">
+          <span class="mono-label">02</span>
+          <span>Portfolio</span>
+        </a>
+        <a href="skills.html" class="nav-overlay__link" style="--i: 2">
+          <span class="mono-label">03</span>
+          <span>Skills &amp; Tools</span>
+        </a>
+        <a href="contact.html" class="nav-overlay__link" style="--i: 3">
+          <span class="mono-label">04</span>
+          <span>Contact</span>
+        </a>
+      </nav>
+
+      <div class="nav-overlay__meta">
+        <div class="nav-overlay__meta-group">
+          <span class="mono-label">Email</span>
+          <a href="mailto:faheemui635@gmail.com">faheemui635@gmail.com</a>
+        </div>
+        <div class="nav-overlay__meta-group">
+          <span class="mono-label">Phone</span>
+          <a href="https://wa.me/919176468416" target="_blank" rel="noopener">+91-91764 68416</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero__eyebrow reveal">
+          <span class="mono-label">Creative Designer &mdash; UI/UX &bull; Graphic &amp; Brand &bull; Multimedia</span>
+          <span class="mono-label hero__clock" id="local-clock">LOCAL 00:00</span>
+        </div>
+
+        <div class="hero__layout">
+          <div class="hero__content">
+            <h1 class="hero__title reveal">
+              Designing clear, <br />
+              <em class="serif-italic">conversion-driven</em> <br />
+              digital &amp; brand visuals.
+            </h1>
+
+            <div class="hero__bottom reveal">
+              <p class="hero__lead">
+                Creative Designer with hands-on experience across UI/UX design, logo and brand identity,
+                video editing, and motion graphics &mdash; crafting websites, interactive prototypes, and
+                campaign visuals for healthcare, startups, and events.
+              </p>
+
+              <div class="hero__actions">
+                <a href="#work" class="btn btn--primary">
+                  <span>Selected Work</span>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <a href="#contact" class="btn btn--ghost">Get in Touch</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Mini Match Game -->
+          <div class="hero__game reveal" id="hero-game" aria-label="Interactive mini game">
+            <div class="game-wrap" id="game-wrap">
+              <canvas class="game-canvas" id="game-canvas" aria-label="Design element catcher game"></canvas>
+
+              <!-- Start Screen -->
+              <div class="game-screen" id="game-start">
+                <span class="mono-label">Mini Game</span>
+                <h3 class="game-screen__title">Catch the <em class="serif-italic">Pixels</em></h3>
+                <p class="game-screen__sub">Catch the falling design tools. Miss 3 and it's over.</p>
+                <button type="button" class="btn btn--primary" id="game-start-btn">
+                  <span>Play</span>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M4 2.5L9.5 6L4 9.5V2.5Z" fill="currentColor"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Game Over Screen -->
+              <div class="game-screen game-screen--over is-hidden" id="game-over">
+                <span class="mono-label">Game Over</span>
+                <h3 class="game-screen__title">Score: <em class="serif-italic" id="final-score">0</em></h3>
+                <p class="game-screen__sub">Nice try. Play again?</p>
+                <button type="button" class="btn btn--primary" id="game-restart-btn">
+                  <span>Restart</span>
+                </button>
+              </div>
+
+              <!-- HUD -->
+              <div class="game-hud" id="game-hud" aria-hidden="true">
+                <div class="hud-score">
+                  <span class="mono-label">Score</span>
+                  <span class="hud-val" id="hud-score">0</span>
+                </div>
+                <div class="hud-lives">
+                  <span class="mono-label">Lives</span>
+                  <div class="hud-pips" id="hud-pips">
+                    <span class="pip is-alive"></span>
+                    <span class="pip is-alive"></span>
+                    <span class="pip is-alive"></span>
+                  </div>
+                </div>
+                <div class="hud-level">
+                  <span class="mono-label">Level</span>
+                  <span class="hud-val" id="hud-level">1</span>
+                </div>
+              </div>
+            </div>
+            <p class="mono-label game-hint">Hit 100 points to unlock a free sample work for your business &mdash; screenshot the confetti &amp; share on WhatsApp or Email.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01. UI/UX & Web Design Section -->
+    <section class="section work" id="work">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="mono-label section-kicker">01 / UI/UX &amp; Web Design</span>
+            <h2 class="section-title">Digital <em class="serif-italic">Experiences</em></h2>
+          </div>
+          <p class="section-subtitle">
+            Websites, landing pages, and interactive Figma prototypes structured for clarity and conversion.
+          </p>
+        </div>
+
+        <div class="projects-grid projects-grid--three">
+          <!-- UI/UX 1 -->
+          <article class="project-card reveal" data-project-id="healthcare-web" tabindex="0" role="button" aria-label="View Healthcare Website and Landing Page Design case study">
+            <div class="project-card__media project-card__media--scroll">
+              <img src="assets/uiux-healthcare.jpg" alt="Healthcare Website and Landing Page full-page design" loading="lazy" />
+              <div class="project-card__overlay">
+                <span class="mono-label">Open Case Study</span>
+              </div>
+            </div>
+            <div class="project-card__info">
+              <div class="project-card__top">
+                <h3 class="project-card__title">Healthcare Website &amp; Landing Page</h3>
+                <span class="mono-label">UI/UX</span>
+              </div>
+              <p class="project-card__desc">Structured website and landing-page experiences balancing professional presentation with straightforward user journeys.</p>
+              <div class="project-card__tags">
+                <span>UI/UX</span>
+                <span>Figma</span>
+                <span>Responsive Web</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- UI/UX 2 -->
+          <article class="project-card reveal" data-project-id="dermatology-clinic" tabindex="0" role="button" aria-label="View Dermatology Clinic Digital Experience case study">
+            <div class="project-card__media project-card__media--scroll">
+              <img src="assets/uiux-dermatology.jpg" alt="Dermatology Clinic Digital Experience full-page design" loading="lazy" />
+              <div class="project-card__overlay">
+                <span class="mono-label">Open Case Study</span>
+              </div>
+            </div>
+            <div class="project-card__info">
+              <div class="project-card__top">
+                <h3 class="project-card__title">Dermatology Clinic Experience</h3>
+                <span class="mono-label">UI/UX</span>
+              </div>
+              <p class="project-card__desc">Accessible clinic website concept built around clear service presentation and conversion-oriented flows.</p>
+              <div class="project-card__tags">
+                <span>Information Architecture</span>
+                <span>Prototype</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- UI/UX 3 -->
+          <article class="project-card reveal" data-project-id="musical-school" tabindex="0" role="button" aria-label="View Musical School Website Experience case study">
+            <div class="project-card__media project-card__media--scroll">
+              <img src="assets/uiux-music-school.jpg" alt="Musical School Website Experience full-page design" loading="lazy" />
+              <div class="project-card__overlay">
+                <span class="mono-label">Open Case Study</span>
+              </div>
+            </div>
+            <div class="project-card__info">
+              <div class="project-card__top">
+                <h3 class="project-card__title">Musical School Website</h3>
+                <span class="mono-label">Web Design</span>
+              </div>
+              <p class="project-card__desc">Modern web concept with structured course navigation, visual hierarchy, and interactive user journeys.</p>
+              <div class="project-card__tags">
+                <span>Web Design</span>
+                <span>Visual Hierarchy</span>
+                <span>Prototype</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-cta reveal">
+          <a href="archive.html" class="btn btn--ghost">
+            <span>Explore More UI/UX</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Graphic Design, Logo & Branding Section -->
+    <section class="section design" id="design">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="mono-label section-kicker">02 / Graphic Design, Logo &amp; Branding</span>
+            <h2 class="section-title">Brand <em class="serif-italic">Identity &amp; Visuals</em></h2>
+          </div>
+          <p class="section-subtitle">
+            Original logo concepts from scratch, visual identity systems, event posters, and marketing creatives.
+          </p>
+        </div>
+
+        <div class="projects-grid projects-grid--three">
+          <!-- Design 1 -->
+                    <article class="project-card reveal" data-project-id="graphic-casa-di-gelatos" tabindex="0" role="button" aria-label="View Casa Di Gelatos creatives">
+            <div class="project-card__media">
+              <img src="assets/portfolio/graphic/Casa%20Di%20Gelatos/01.jpg" alt="Casa Di Gelatos social media creative" loading="lazy" />
+              <div class="project-card__overlay">
+                <span class="mono-label">View project</span>
+              </div>
+            </div>
+            <div class="project-card__info">
+              <div class="project-card__top">
+                <h3 class="project-card__title">Casa Di Gelatos</h3>
+                <span class="mono-label">Graphic</span>
+              </div>
+              <p class="project-card__desc">Artisanal dessert and gelato social campaign visuals crafted for flavor appeal and brand recall.</p>
+              <div class="project-card__tags">
+                <span>Social Media</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Design 2 -->
+                    <article class="project-card reveal" data-project-id="graphic-ecoline" tabindex="0" role="button" aria-label="Open Ecoline Clothing project">
+            <div class="project-card__media">
+              <img src="assets/portfolio/graphic/ecoline%20clothing/Collared%20T-Shirt%201.png" alt="Ecoline Clothing apparel creative" loading="lazy" />
+              <div class="project-card__overlay">
+                <span class="mono-label">View project</span>
+              </div>
+            </div>
+            <div class="project-card__info">
+              <div class="project-card__top">
+                <h3 class="project-card__title">Ecoline Clothing</h3>
+                <span class="mono-label">Graphic</span>
+              </div>
+              <p class="project-card__desc">Apparel launch banners, seasonal drops, and Luxe Edition vegan leather accessory creatives.</p>
+              <div class="project-card__tags">
+                <span>E-Commerce</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Design 3 -->
+                    <article class="project-card reveal" data-project-id="graphic-evara" tabindex="0" role="button" aria-label="View Evara campaign creatives">
+            <div class="project-card__media">
+              <img src="assets/portfolio/graphic/evara/03.jpg" alt="Evara brand campaign creative" loading="lazy" />
+              <div class="project-card__overlay">
+                <span class="mono-label">View project</span>
+              </div>
+            </div>
+            <div class="project-card__info">
+              <div class="project-card__top">
+                <h3 class="project-card__title">Evara</h3>
+                <span class="mono-label">Graphic</span>
+              </div>
+              <p class="project-card__desc">Cohesive brand campaign balancing editorial layout, warm lighting, and product focus.</p>
+              <div class="project-card__tags">
+                <span>Campaign</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-cta reveal">
+          <a href="archive.html" class="btn btn--ghost">
+            <span>Explore More Design</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Video Editing & Motion Graphics Section -->
+    <section class="section editing" id="editing">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="mono-label section-kicker">03 / Video Editing &amp; Motion Graphics</span>
+            <h2 class="section-title">Editing &amp; <em class="serif-italic">Motion</em></h2>
+          </div>
+          <p class="section-subtitle">
+            Promotional video editing, visual pacing, and motion graphics adapted across digital campaign formats.
+          </p>
+        </div>
+
+        <div class="projects-grid projects-grid--three">
+          <!-- Editing 1 -->
+                    <article class="project-card reveal" data-project-id="video-ai" tabindex="0" role="button" aria-label="Watch AI Commercial Video">
+            <div class="project-card__media">
+              <video src="assets/portfolio/video/AI/final.mp4" muted loop playsinline preload="metadata"></video>
+              <div class="project-card__overlay">
+                <span class="mono-label">View project</span>
+              </div>
+            </div>
+            <div class="project-card__info">
+              <div class="project-card__top">
+                <h3 class="project-card__title">AI Commercial Video</h3>
+                <span class="mono-label">AI Video</span>
+              </div>
+              <p class="project-card__desc">Generative AI video production combining visual direction, tight pacing, and sound design.</p>
+              <div class="project-card__tags">
+                <span>AI Video</span>
+                <span>Direction</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Editing 2 -->
+                    <article class="project-card reveal" data-project-id="video-influencer" tabindex="0" role="button" aria-label="Watch Influencer Campaign Edits">
+            <div class="project-card__media">
+              <video src="assets/portfolio/video/Influencer/Angel%20x%20TTE%2001.mp4" muted loop playsinline preload="metadata"></video>
+              <div class="project-card__overlay">
+                <span class="mono-label">View project</span>
+              </div>
+            </div>
+            <div class="project-card__info">
+              <div class="project-card__top">
+                <h3 class="project-card__title">Influencer Campaign Edits</h3>
+                <span class="mono-label">Video</span>
+              </div>
+              <p class="project-card__desc">Creator-led promotional reels edited for retention, hooks, and brand integration (TTE &amp; Lakme).</p>
+              <div class="project-card__tags">
+                <span>TTE &amp; Lakme</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Editing 3 -->
+                    <article class="project-card reveal" data-project-id="video-motion" tabindex="0" role="button" aria-label="Watch Motion Graphics and Brand Reels">
+            <div class="project-card__media">
+              <video src="assets/portfolio/video/Motion/Trinetrix.mp4" muted loop playsinline preload="metadata"></video>
+              <div class="project-card__overlay">
+                <span class="mono-label">View project</span>
+              </div>
+            </div>
+            <div class="project-card__info">
+              <div class="project-card__top">
+                <h3 class="project-card__title">Motion Graphics &amp; Brand Reels</h3>
+                <span class="mono-label">Motion</span>
+              </div>
+              <p class="project-card__desc">Kinetic brand animations, logo reveals, and promotional reels (Trinetrix, Syncorb &amp; more).</p>
+              <div class="project-card__tags">
+                <span>After Effects</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-cta reveal">
+          <a href="archive.html" class="btn btn--primary">
+            <span>Explore All Works</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities & Tools Section -->
+    <section class="section capabilities" id="capabilities">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="mono-label section-kicker">04 / Core Skills &amp; Tools</span>
+            <h2 class="section-title">Design <em class="serif-italic">Capabilities</em></h2>
+          </div>
+        </div>
+
+        <div class="capabilities-grid">
+          <div class="capability-card reveal">
+            <span class="mono-label capability-card__num">01</span>
+            <h3 class="capability-card__title">UI/UX &amp; Digital</h3>
+            <p class="capability-card__desc">
+              Structuring intuitive web and landing-page experiences built around clear hierarchy and user flow.
+            </p>
+            <ul class="capability-card__list">
+              <li>UI/UX &amp; Website Design</li>
+              <li>Landing Page Design</li>
+              <li>Wireframing &amp; Interactive Prototyping</li>
+              <li>Responsive Design &amp; Visual Hierarchy</li>
+              <li>Conversion-Oriented Layouts</li>
+            </ul>
+          </div>
+
+          <div class="capability-card reveal">
+            <span class="mono-label capability-card__num">02</span>
+            <h3 class="capability-card__title">Graphic, Brand &amp; Visual</h3>
+            <p class="capability-card__desc">
+              Original brand marks and consistent visual systems tailored for digital and event campaigns.
+            </p>
+            <ul class="capability-card__list">
+              <li>Logo Design &amp; Brand Identity</li>
+              <li>Social Media &amp; Marketing Creatives</li>
+              <li>Promotional &amp; Poster Design</li>
+              <li>Event Branding &amp; Typography</li>
+            </ul>
+          </div>
+
+          <div class="capability-card reveal">
+            <span class="mono-label capability-card__num">03</span>
+            <h3 class="capability-card__title">Video &amp; Motion</h3>
+            <p class="capability-card__desc">
+              Engaging promotional video and motion-graphic storytelling for digital-first channels.
+            </p>
+            <ul class="capability-card__list">
+              <li>Video Editing &amp; Visual Pacing</li>
+              <li>Motion Graphics</li>
+              <li>Promotional &amp; Campaign Videos</li>
+              <li>Social Media Video Content</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tools-strip tools-strip--rows reveal">
+          <span class="mono-label tools-strip__label">Primary Tools</span>
+          <div class="tools-rows">
+            <div class="tools-row" role="group" aria-label="Design and web tools">
+              <div class="tools-row__track">
+              <div class="tools-row__group">
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/figma.svg" alt="" width="18" height="18" />Figma</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/photoshop.svg" alt="" width="18" height="18" />Adobe Photoshop</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/illustrator.svg" alt="" width="18" height="18" />Adobe Illustrator</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/adobeindesign.svg" alt="" width="18" height="18" />Adobe InDesign</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/framer.svg" alt="" width="18" height="18" />Framer</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/webflow.svg" alt="" width="18" height="18" />Webflow</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/spline.png" alt="" width="18" height="18" />Spline</span>
+                <span class="tool-chip"><img class="tool-chip__logo tool-chip__logo--dark" src="assets/logos/davinci.svg" alt="" width="18" height="18" />DaVinci Resolve</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/aftereffects.svg" alt="" width="18" height="18" />Adobe After Effects</span>
+              </div>
+              <div class="tools-row__group" aria-hidden="true">
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/figma.svg" alt="" width="18" height="18" />Figma</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/photoshop.svg" alt="" width="18" height="18" />Adobe Photoshop</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/illustrator.svg" alt="" width="18" height="18" />Adobe Illustrator</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/adobeindesign.svg" alt="" width="18" height="18" />Adobe InDesign</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/framer.svg" alt="" width="18" height="18" />Framer</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/webflow.svg" alt="" width="18" height="18" />Webflow</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/spline.png" alt="" width="18" height="18" />Spline</span>
+                <span class="tool-chip"><img class="tool-chip__logo tool-chip__logo--dark" src="assets/logos/davinci.svg" alt="" width="18" height="18" />DaVinci Resolve</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/aftereffects.svg" alt="" width="18" height="18" />Adobe After Effects</span>
+              </div>
+              </div>
+            </div>
+            <div class="tools-row tools-row--reverse" role="group" aria-label="Video and motion tools">
+              <div class="tools-row__track">
+              <div class="tools-row__group">
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/premiere.svg" alt="" width="18" height="18" />Adobe Premiere Pro</span>
+                <span class="tool-chip"><img class="tool-chip__logo tool-chip__logo--dark" src="assets/logos/davinci.svg" alt="" width="18" height="18" />DaVinci Resolve</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/aftereffects.svg" alt="" width="18" height="18" />Adobe After Effects</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/illustrator.svg" alt="" width="18" height="18" />Adobe Illustrator</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/adobeindesign.svg" alt="" width="18" height="18" />Adobe InDesign</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/framer.svg" alt="" width="18" height="18" />Framer</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/higgsfield.png" alt="" width="18" height="18" />Higgsfield</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/antigravity.svg" alt="" width="18" height="18" />Antigravity</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/webflow.svg" alt="" width="18" height="18" />Webflow</span>
+              </div>
+              <div class="tools-row__group" aria-hidden="true">
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/premiere.svg" alt="" width="18" height="18" />Adobe Premiere Pro</span>
+                <span class="tool-chip"><img class="tool-chip__logo tool-chip__logo--dark" src="assets/logos/davinci.svg" alt="" width="18" height="18" />DaVinci Resolve</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/aftereffects.svg" alt="" width="18" height="18" />Adobe After Effects</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/illustrator.svg" alt="" width="18" height="18" />Adobe Illustrator</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/adobeindesign.svg" alt="" width="18" height="18" />Adobe InDesign</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/framer.svg" alt="" width="18" height="18" />Framer</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/higgsfield.png" alt="" width="18" height="18" />Higgsfield</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/antigravity.svg" alt="" width="18" height="18" />Antigravity</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/webflow.svg" alt="" width="18" height="18" />Webflow</span>
+              </div>
+              </div>
+            </div>
+            <div class="tools-row" role="group" aria-label="AI and automation tools">
+              <div class="tools-row__track">
+              <div class="tools-row__group">
+                <span class="tool-chip"><img class="tool-chip__logo tool-chip__logo--invert" src="assets/logos/chatgpt.svg" alt="" width="18" height="18" />ChatGPT</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/claude.svg" alt="" width="18" height="18" />Claude</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/higgsfield.png" alt="" width="18" height="18" />Higgsfield</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/gemini.svg" alt="" width="18" height="18" />Gemini</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/antigravity.svg" alt="" width="18" height="18" />Antigravity</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/premiere.svg" alt="" width="18" height="18" />Adobe Premiere Pro</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/framer.svg" alt="" width="18" height="18" />Framer</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/spline.png" alt="" width="18" height="18" />Spline</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/photoshop.svg" alt="" width="18" height="18" />Adobe Photoshop</span>
+              </div>
+              <div class="tools-row__group" aria-hidden="true">
+                <span class="tool-chip"><img class="tool-chip__logo tool-chip__logo--invert" src="assets/logos/chatgpt.svg" alt="" width="18" height="18" />ChatGPT</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/claude.svg" alt="" width="18" height="18" />Claude</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/higgsfield.png" alt="" width="18" height="18" />Higgsfield</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/gemini.svg" alt="" width="18" height="18" />Gemini</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/antigravity.svg" alt="" width="18" height="18" />Antigravity</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/premiere.svg" alt="" width="18" height="18" />Adobe Premiere Pro</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/framer.svg" alt="" width="18" height="18" />Framer</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/spline.png" alt="" width="18" height="18" />Spline</span>
+                <span class="tool-chip"><img class="tool-chip__logo" src="assets/logos/photoshop.svg" alt="" width="18" height="18" />Adobe Photoshop</span>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section contact" id="contact">
+      <div class="container">
+        <div class="contact__inner reveal">
+          <span class="mono-label section-kicker">05 / Contact</span>
+          <h2 class="contact__title">
+            Looking for a Creative Designer? <br />
+            <em class="serif-italic">Let&rsquo;s work together.</em>
+          </h2>
+
+          <div class="contact__actions">
+            <button class="email-copy-btn" id="copy-email-btn" data-email="faheemui635@gmail.com">
+              <span class="email-copy-btn__text">faheemui635@gmail.com</span>
+              <span class="email-copy-btn__badge" id="copy-badge">Copy</span>
+            </button>
+
+            <a href="mailto:faheemui635@gmail.com" class="btn btn--primary">
+              <span>Send an Email</span>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+
+            <a href="https://wa.me/919176468416" target="_blank" rel="noopener" class="btn btn--ghost">
+              <span>+91-91764 68416</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-name" id="footer-name">
+      <canvas class="footer-name__canvas" id="footer-name-canvas" aria-hidden="true"></canvas>
+      <span class="footer-name__text">Faheem J</span>
+      <span class="footer-name__hint mono-label">Move your cursor over the name</span>
+    </div>
+    <div class="container footer__inner">
+      <span class="mono-label">&copy; 2026 Faheem J. All rights reserved.</span>
+      <a href="#top" class="mono-label footer__top">Back to top &uarr;</a>
+    </div>
+  </footer>
+
+  <!-- Case Study Modal -->
+  <div class="modal" id="project-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal__backdrop" id="modal-backdrop"></div>
+    <div class="modal__container" role="document">
+      <button class="modal__close" id="modal-close" aria-label="Close case study">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M4 4L14 14M14 4L4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="modal__content">
+        <div class="modal__header">
+          <div class="modal__meta">
+            <span class="mono-label" id="modal-category">UI/UX</span>
+            <span class="mono-label" id="modal-year">Selected Project</span>
+          </div>
+          <h2 class="modal__title" id="modal-title">Project Title</h2>
+          <p class="modal__subtitle" id="modal-subtitle">Project subtitle</p>
+          <a class="btn btn--primary btn--sm modal__live" id="modal-live" href="#" target="_blank" rel="noopener" hidden><span>Visit Live Site &nearr;</span></a>
+        </div>
+
+        <div class="modal__image-wrap">
+          <img id="modal-image" alt="" />
+        </div>
+
+        <div class="modal__details">
+          <div class="modal__specs">
+            <div class="spec">
+              <span class="mono-label">Domain</span>
+              <span id="modal-client">&mdash;</span>
+            </div>
+            <div class="spec">
+              <span class="mono-label">Role</span>
+              <span id="modal-role">&mdash;</span>
+            </div>
+            <div class="spec">
+              <span class="mono-label">Tools &amp; Deliverables</span>
+              <span id="modal-deliverables">&mdash;</span>
+            </div>
+          </div>
+
+          <div class="modal__narrative">
+            <h3>Approach &amp; Execution</h3>
+            <p id="modal-overview"></p>
+            <p id="modal-outcome"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule Meeting Modal -->
+  <div class="modal" id="booking-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+    <div class="modal__backdrop" id="booking-backdrop"></div>
+    <div class="modal__container modal__container--sm" role="document">
+      <button class="modal__close" id="booking-close" aria-label="Close meeting scheduler">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M4 4L14 14M14 4L4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="modal__content">
+        <span class="mono-label section-kicker">Book a Call</span>
+        <h2 class="modal__title" id="booking-modal-title">Schedule a <em class="serif-italic">Meeting</em></h2>
+        <p class="modal__subtitle">Pick a preferred day and time slot &mdash; it opens in your Google Calendar as a Meet event, so I get the invite by mail.</p>
+
+        <div class="booking-widget" id="booking-widget">
+          <div class="booking-field">
+            <span class="mono-label">Select Date</span>
+            <div class="calendar" id="booking-calendar">
+              <div class="calendar__header">
+                <button type="button" class="calendar__nav" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+                <span class="calendar__month" id="cal-month-label">Month Year</span>
+                <button type="button" class="calendar__nav" id="cal-next" aria-label="Next month">&rsaquo;</button>
+              </div>
+              <div class="calendar__weekdays" aria-hidden="true">
+                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+              </div>
+              <div class="calendar__grid" id="cal-grid" role="grid" aria-label="Calendar dates"></div>
+            </div>
+          </div>
+
+          <div class="booking-field">
+            <span class="mono-label">Select Time (10 AM &ndash; 6 PM)</span>
+            <div class="booking-times" role="group" aria-label="Select meeting time">
+              <button type="button" class="booking-pill is-active" data-time="10 AM">10 AM</button>
+              <button type="button" class="booking-pill" data-time="11 AM">11 AM</button>
+              <button type="button" class="booking-pill" data-time="12 PM">12 PM</button>
+              <button type="button" class="booking-pill" data-time="1 PM">1 PM</button>
+              <button type="button" class="booking-pill" data-time="2 PM">2 PM</button>
+              <button type="button" class="booking-pill" data-time="3 PM">3 PM</button>
+              <button type="button" class="booking-pill" data-time="4 PM">4 PM</button>
+              <button type="button" class="booking-pill" data-time="5 PM">5 PM</button>
+              <button type="button" class="booking-pill" data-time="6 PM">6 PM</button>
+            </div>
+          </div>
+
+          <div class="booking-summary mono-label" id="booking-summary">Selected: &mdash;</div>
+
+          <a href="mailto:faheemui635@gmail.com?subject=Meeting%20Request" class="btn btn--primary booking-submit" id="booking-submit" target="_blank" rel="noopener">
+            <span>Confirm &amp; Book Call &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Files Viewer: Pinterest grid + full-size viewer -->
+  <div class="project-view" id="project-view" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="project-view-title">
+    <div class="project-view__backdrop" id="project-view-backdrop"></div>
+    <div class="project-view__panel" role="document">
+      <header class="project-view__head">
+        <div>
+          <span class="mono-label" id="project-view-category">Graphic Design</span>
+          <h2 class="project-view__title" id="project-view-title"></h2>
+        </div>
+        <button type="button" class="project-view__close" id="project-view-close" aria-label="Close Ecoline Clothing">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4 4L14 14M14 4L4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+      <div class="project-grid" id="project-grid"></div>
+
+      <div class="project-view__details modal__details">
+        <div class="modal__specs">
+          <div class="spec">
+            <span class="mono-label">Domain</span>
+            <span id="project-detail-client"></span>
+          </div>
+          <div class="spec">
+            <span class="mono-label">Role</span>
+            <span id="project-detail-role"></span>
+          </div>
+          <div class="spec">
+            <span class="mono-label">Tools &amp; Deliverables</span>
+            <span id="project-detail-deliverables"></span>
+          </div>
+        </div>
+        <div class="modal__narrative">
+          <h3>Approach &amp; Execution</h3>
+          <p id="project-detail-overview"></p>
+          <p id="project-detail-outcome"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="project-fs" id="project-fs" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Ecoline Clothing project file">
+    <div class="project-fs__backdrop" id="project-fs-backdrop"></div>
+    <button type="button" class="project-fs__close" id="project-fs-close" aria-label="Close project file">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M4 4L14 14M14 4L4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button type="button" class="project-like project-fs__like" id="project-fs-like" aria-pressed="false" aria-label="Like this project file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.3-4.4-7.3-9.8A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7.3 2.9c0 5.4-7.3 9.8-7.3 9.8z"/></svg>
+    </button>
+    <div class="project-fs__stage" id="project-fs-stage">
+      <figure class="project-fs__frame" id="project-fs-frame">
+        <img src="" alt="" id="project-fs-img" draggable="false" decoding="async" />
+        <video id="project-fs-video" class="project-fs__video" controls playsinline preload="metadata" hidden></video>
+      </figure>
+    </div>
+    <button type="button" class="project-fs__nav project-fs__nav--prev" id="project-fs-prev" aria-label="Previous project file">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5L7 10L12.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="project-fs__nav project-fs__nav--next" id="project-fs-next" aria-label="Next project file">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5L13 10L7.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="project-dock" id="project-dock" aria-label="Project files deck">
+      <div class="project-dock__track" id="project-dock-track"></div>
+    </div>
+  </div>
+
+  <script src="script.js?v=20261218c"></script>
+</body>
+</html>
