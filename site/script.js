@@ -1147,9 +1147,58 @@ document.addEventListener('DOMContentLoaded', () => {
     let tokens = [];
     let sparks = [];
 
+    let activeCelebrationCleanup = null;
+    const celebrationSfx = new Audio('assets/audio/celebration-100.mp3');
+    celebrationSfx.preload = 'auto';
+    celebrationSfx.volume = 0.85;
+
+    const showShareTipToast = (message) => {
+      const existing = document.getElementById('share-tip-toast');
+      if (existing) existing.remove();
+      const tip = document.createElement('div');
+      tip.className = 'share-tip-toast';
+      tip.id = 'share-tip-toast';
+      tip.setAttribute('role', 'status');
+      tip.textContent = message;
+      document.body.appendChild(tip);
+      const removeTip = () => {
+        tip.remove();
+      };
+      tip.addEventListener('click', removeTip);
+      setTimeout(removeTip, 6000);
+    };
+
     const launchCelebrationConfetti = () => {
-      const existingToast = document.getElementById('reward-toast');
-      if (existingToast) existingToast.remove();
+      if (activeCelebrationCleanup) activeCelebrationCleanup();
+
+      try {
+        celebrationSfx.currentTime = 0;
+        const playPromise = celebrationSfx.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
+      } catch (err) { /* ignore autoplay restrictions */ }
+
+      const winningScore = score;
+      const proofCode = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const pageUrl = window.location.origin + window.location.pathname;
+      const getSharePayload = () => {
+        const displayScore = Math.max(winningScore, score);
+        const proofId = `FJ-${displayScore}-${proofCode}`;
+        const waText = `Hey Faheem! I just hit ${displayScore} points on your portfolio mini-game and unlocked a free sample work for my business! Proof ID: ${proofId}. I'm attaching my winning screenshot right below — let's connect! ${pageUrl}`;
+        const emailSubject = `${displayScore} Points Unlocked (${proofId}) - Free Sample Design`;
+        const emailBody = `Hi Faheem,\n\nI just hit ${displayScore} points on your portfolio mini-game and unlocked a free sample design for my business!\n\nProof ID: ${proofId}\nI'm attaching the screenshot of my winning moment as proof. Let me know how we can get started!\n\nPortfolio: ${pageUrl}`;
+        return {
+          displayScore,
+          proofId,
+          fileName: `faheem-portfolio-${displayScore}pts-${proofCode}.png`,
+          waText,
+          waHref: `https://wa.me/919176468416?text=${encodeURIComponent(waText)}`,
+          emailSubject,
+          emailBody,
+          emailHref: `mailto:faheemui635@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`
+        };
+      };
 
       const confettiCanvas = document.createElement('canvas');
       confettiCanvas.className = 'confetti-canvas';
@@ -1157,51 +1206,453 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(confettiCanvas);
 
       const cctx = confettiCanvas.getContext('2d');
-      const cw = (confettiCanvas.width = window.innerWidth);
-      const ch = (confettiCanvas.height = window.innerHeight);
+      let cw = window.innerWidth;
+      let ch = window.innerHeight;
+      let cdpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const resizeConfetti = () => {
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        cdpr = Math.min(window.devicePixelRatio || 1, 2);
+        confettiCanvas.width = Math.round(cw * cdpr);
+        confettiCanvas.height = Math.round(ch * cdpr);
+        cctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+      };
+      resizeConfetti();
+      window.addEventListener('resize', resizeConfetti);
+
       const colors = ['#d9c3a3', '#ffffff', '#f59e0b', '#10b981', '#60a5fa', '#f472b6'];
-      const pieces = Array.from({ length: 180 }, () => ({
+      const makePiece = (startVisible) => ({
         x: Math.random() * cw,
-        y: -20 - Math.random() * ch * 0.4,
+        y: startVisible ? Math.random() * ch * 0.65 - ch * 0.15 : -24 - Math.random() * 90,
         w: 6 + Math.random() * 8,
         h: 4 + Math.random() * 6,
-        vx: (Math.random() - 0.5) * 6,
-        vy: 3 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 4.2,
+        vy: 2.5 + Math.random() * 3.8,
+        phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.2,
+        vrot: (Math.random() - 0.5) * 0.16,
         color: colors[Math.floor(Math.random() * colors.length)]
-      }));
+      });
+      const pieces = Array.from({ length: 170 }, () => makePiece(true));
 
+      const initial = getSharePayload();
       const toast = document.createElement('div');
       toast.className = 'reward-toast';
       toast.id = 'reward-toast';
       toast.innerHTML = `
         <div class="reward-toast__text">
           <span class="mono-label">100 Points Unlocked!</span>
-          <p>You won a free sample design for your business &mdash; screenshot this &amp; share!</p>
+          <p>You won a free sample design for your business &mdash; share your winning screenshot!</p>
         </div>
         <div class="reward-toast__actions">
-          <a href="https://wa.me/919176468416?text=Hey%20Faheem!%20I%20hit%20100%20points%20on%20your%20portfolio%20game%20for%20a%20free%20sample%20work!" target="_blank" rel="noopener" class="btn btn--primary btn--sm">WhatsApp</a>
-          <a href="mailto:faheemui635@gmail.com?subject=100%20Points%20Unlocked%20-%20Free%20Sample%20Work" class="btn btn--ghost btn--sm">Email</a>
-          <button type="button" class="work-deck__btn" id="reward-toast-close" aria-label="Dismiss">&times;</button>
+          <a href="${initial.waHref}" target="_blank" rel="noopener" class="btn btn--primary btn--sm" id="reward-wa-btn">WhatsApp</a>
+          <a href="${initial.emailHref}" class="btn btn--ghost btn--sm" id="reward-email-btn">Email</a>
+          <button type="button" class="reward-toast__close" id="reward-toast-close" aria-label="Dismiss">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
         </div>
       `;
       document.body.appendChild(toast);
-      const closeToastBtn = document.getElementById('reward-toast-close');
-      if (closeToastBtn) closeToastBtn.addEventListener('click', () => toast.remove());
 
-      const startTime = performance.now();
+      let confettiActive = true;
+      let confettiRaf = 0;
+      let captureTimer = 0;
+      let winningBlob = null;
+      let winningFile = null;
+      let capturePromise = null;
+
+      const buildFallbackWinningCanvas = () => {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const out = document.createElement('canvas');
+        out.width = 1200;
+        out.height = 675;
+        const octx = out.getContext('2d');
+
+        octx.fillStyle = isLight ? '#f8f7f3' : '#0a0a0c';
+        octx.fillRect(0, 0, out.width, out.height);
+
+        // Subtle celebratory confetti background
+        for (let i = 0; i < 90; i++) {
+          octx.save();
+          octx.translate(Math.random() * out.width, Math.random() * out.height);
+          octx.rotate(Math.random() * Math.PI);
+          octx.fillStyle = colors[i % colors.length];
+          octx.fillRect(-5, -3, 10 + Math.random() * 8, 5 + Math.random() * 5);
+          octx.restore();
+        }
+
+        // Game snapshot frame (preserve aspect ratio)
+        const gx = 660, gy = 95, gw = 465, gh = 350;
+        octx.fillStyle = isLight ? '#ffffff' : '#121216';
+        octx.strokeStyle = isLight ? 'rgba(138,106,63,0.45)' : 'rgba(217,195,163,0.45)';
+        octx.lineWidth = 2;
+        octx.fillRect(gx, gy, gw, gh);
+        octx.strokeRect(gx, gy, gw, gh);
+        try {
+          if (gameCanvas.width > 0 && gameCanvas.height > 0) {
+            const fit = Math.min((gw - 16) / gameCanvas.width, (gh - 16) / gameCanvas.height);
+            const dw = gameCanvas.width * fit;
+            const dh = gameCanvas.height * fit;
+            octx.drawImage(gameCanvas, gx + (gw - dw) / 2, gy + (gh - dh) / 2, dw, dh);
+          }
+        } catch (err) { /* ignore if unavailable */ }
+
+        // Headline & score badge
+        const payload = getSharePayload();
+        octx.fillStyle = isLight ? '#8a6a3f' : '#d9c3a3';
+        octx.font = 'bold 20px monospace';
+        octx.fillText('100 POINTS UNLOCKED!', 76, 175);
+
+        octx.fillStyle = isLight ? '#16161a' : '#f4f4f0';
+        octx.font = 'bold 88px Georgia, serif';
+        octx.fillText(`Score: ${payload.displayScore}`, 76, 280);
+
+        octx.fillStyle = isLight ? '#4d4d56' : 'rgba(244,244,240,0.82)';
+        octx.font = '26px sans-serif';
+        octx.fillText('Free sample design unlocked for your business', 76, 345);
+        octx.fillText('Faheem J — Creative Portfolio', 76, 392);
+
+        return out;
+      };
+
+      const stampProofBadge = (canvas, payload) => {
+        try {
+          const octx = canvas.getContext('2d');
+          const badgeText = `PROOF ${payload.proofId}  •  SCORE ${payload.displayScore}`;
+          const fontSize = Math.max(13, Math.round(canvas.width * 0.012));
+          octx.font = `700 ${fontSize}px monospace`;
+          const padX = Math.round(fontSize * 0.9);
+          const boxH = Math.round(fontSize * 2.1);
+          const boxW = Math.round(octx.measureText(badgeText).width + padX * 2);
+          const bx = canvas.width - boxW - 18;
+          const by = canvas.height - boxH - 18;
+          octx.fillStyle = 'rgba(16, 16, 19, 0.88)';
+          octx.fillRect(bx, by, boxW, boxH);
+          octx.strokeStyle = '#d9c3a3';
+          octx.lineWidth = 1.5;
+          octx.strokeRect(bx, by, boxW, boxH);
+          octx.fillStyle = '#f4f4f0';
+          octx.textBaseline = 'middle';
+          octx.textAlign = 'left';
+          octx.fillText(badgeText, bx + padX, by + boxH / 2);
+        } catch (err) { /* ignore stamp error */ }
+      };
+
+      const canvasToBlobSafe = (canvas) => new Promise((resolve) => {
+        try {
+          canvas.toBlob((b) => resolve(b || null), 'image/png');
+        } catch (err) {
+          resolve(null);
+        }
+      });
+
+      const captureWinningMoment = () => {
+        if (capturePromise) return capturePromise;
+        capturePromise = (async () => {
+          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+          const payload = getSharePayload();
+          let blob = null;
+
+          if (window.modernScreenshot && typeof window.modernScreenshot.domToCanvas === 'function') {
+            try {
+              const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+              const vw = window.innerWidth;
+              const vh = window.innerHeight;
+              const scrollY = window.scrollY;
+              const scrollX = window.scrollX;
+
+              const renderTask = window.modernScreenshot.domToCanvas(document.documentElement, {
+                width: vw,
+                height: vh,
+                scale,
+                backgroundColor: isLight ? '#f8f7f3' : '#0a0a0c',
+                style: {
+                  width: `${vw}px`,
+                  height: `${vh}px`,
+                  overflow: 'hidden',
+                  margin: '0'
+                },
+                filter: (node) => {
+                  if (!(node instanceof Element)) return true;
+                  if (node.classList.contains('confetti-canvas')) return false;
+                  if (node.classList.contains('home-intro')) return false;
+                  return true;
+                },
+                onCloneNode: (cloned) => {
+                  if (!(cloned instanceof Element)) return;
+                  if (scrollY > 0 || scrollX > 0) {
+                    const clonedMain = cloned.querySelector('main');
+                    if (clonedMain) {
+                      clonedMain.style.transform = `translate(${-scrollX}px, ${-scrollY}px)`;
+                    }
+                  }
+                }
+              });
+
+              const timeoutTask = new Promise((_, reject) => {
+                setTimeout(() => reject(new Error('screenshot-timeout')), 2500);
+              });
+
+              const outCanvas = await Promise.race([renderTask, timeoutTask]);
+              if (outCanvas) {
+                if (confettiCanvas.isConnected) {
+                  try {
+                    const octx = outCanvas.getContext('2d');
+                    octx.drawImage(confettiCanvas, 0, 0, outCanvas.width, outCanvas.height);
+                  } catch (err) { /* ignore confetti overlay error */ }
+                }
+                stampProofBadge(outCanvas, payload);
+                blob = await canvasToBlobSafe(outCanvas);
+              }
+            } catch (err) {
+              blob = null;
+            }
+          }
+
+          if (!blob) {
+            const fallbackCanvas = buildFallbackWinningCanvas();
+            stampProofBadge(fallbackCanvas, payload);
+            blob = await canvasToBlobSafe(fallbackCanvas);
+          }
+
+          if (blob) {
+            winningBlob = blob;
+            try {
+              winningFile = new File([blob], payload.fileName, { type: 'image/png' });
+            } catch (err) {
+              winningFile = null;
+            }
+          }
+          return { blob: winningBlob, file: winningFile };
+        })();
+        return capturePromise;
+      };
+
+      const downloadScreenshot = (blob, fileName) => {
+        if (!blob) return false;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        return true;
+      };
+
+      const copyScreenshotToClipboard = async (blob) => {
+        if (!blob || !navigator.clipboard || typeof window.ClipboardItem !== 'function') return false;
+        try {
+          await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      };
+
+      const stopCelebration = () => {
+        if (!confettiActive) return;
+        confettiActive = false;
+        if (confettiRaf) cancelAnimationFrame(confettiRaf);
+        if (captureTimer) clearTimeout(captureTimer);
+        window.removeEventListener('resize', resizeConfetti);
+        try {
+          celebrationSfx.pause();
+          celebrationSfx.currentTime = 0;
+        } catch (err) { /* ignore */ }
+        confettiCanvas.remove();
+        toast.remove();
+        activeCelebrationCleanup = null;
+      };
+      activeCelebrationCleanup = stopCelebration;
+
+      const waBtn = document.getElementById('reward-wa-btn');
+      const emailBtn = document.getElementById('reward-email-btn');
+      const closeToastBtn = document.getElementById('reward-toast-close');
+
+      const syncLinks = () => {
+        const payload = getSharePayload();
+        if (waBtn) waBtn.href = payload.waHref;
+        if (emailBtn) emailBtn.href = payload.emailHref;
+        return payload;
+      };
+
+      const openProofModal = async (channel, payload) => {
+        const existingModal = document.getElementById('proof-modal');
+        if (existingModal) existingModal.remove();
+
+        const isWa = channel === 'wa';
+        const channelLabel = isWa ? 'WhatsApp' : 'Email';
+        const sendHref = isWa ? payload.waHref : payload.emailHref;
+        const sendAttrs = isWa ? 'target="_blank" rel="noopener"' : '';
+
+        const modal = document.createElement('div');
+        modal.className = 'proof-modal';
+        modal.id = 'proof-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', 'Attach winning screenshot');
+        modal.innerHTML = `
+          <div class="proof-modal__backdrop" data-proof-close></div>
+          <div class="proof-modal__card">
+            <div class="proof-modal__head">
+              <div>
+                <span class="mono-label proof-modal__kicker">Proof ID: ${payload.proofId}</span>
+                <h3 class="proof-modal__title">Attach your screenshot in ${channelLabel}</h3>
+              </div>
+              <button type="button" class="reward-toast__close" data-proof-close aria-label="Close">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="proof-modal__preview" id="proof-preview-box">
+              <span class="mono-label">Preparing screenshot&hellip;</span>
+            </div>
+            <p class="proof-modal__desc" id="proof-modal-desc">
+              ${channelLabel} links cannot auto-attach images from a browser. Save or copy your winning screenshot below, then paste (Ctrl+V / Cmd+V) or attach it when ${channelLabel} opens.
+            </p>
+            <div class="proof-modal__actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="proof-copy-btn" disabled>Copy Image</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="proof-download-btn" disabled>Download PNG</button>
+              <a href="${sendHref}" ${sendAttrs} class="btn btn--primary btn--sm proof-modal__send" id="proof-send-btn">Open ${channelLabel}</a>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+
+        let previewUrl = '';
+        const closeModal = () => {
+          document.removeEventListener('keydown', onEsc);
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          modal.remove();
+        };
+        const onEsc = (ev) => {
+          if (ev.key === 'Escape') closeModal();
+        };
+        document.addEventListener('keydown', onEsc);
+        modal.querySelectorAll('[data-proof-close]').forEach((el) => {
+          el.addEventListener('click', closeModal);
+        });
+
+        const captured = winningBlob ? { blob: winningBlob } : await captureWinningMoment();
+        const blob = captured && captured.blob;
+        if (!modal.isConnected) return;
+
+        const previewBox = document.getElementById('proof-preview-box');
+        const copyBtn = document.getElementById('proof-copy-btn');
+        const dlBtn = document.getElementById('proof-download-btn');
+        const descEl = document.getElementById('proof-modal-desc');
+
+        if (!blob) {
+          if (previewBox) previewBox.innerHTML = '<span class="mono-label">Preview unavailable</span>';
+          return;
+        }
+
+        previewUrl = URL.createObjectURL(blob);
+        if (previewBox) {
+          previewBox.innerHTML = `<img src="${previewUrl}" alt="Winning moment screenshot proof for ${payload.proofId}" />`;
+        }
+
+        if (dlBtn) {
+          dlBtn.disabled = false;
+          dlBtn.addEventListener('click', () => {
+            downloadScreenshot(blob, payload.fileName);
+            dlBtn.textContent = 'Downloaded';
+            setTimeout(() => { if (dlBtn.isConnected) dlBtn.textContent = 'Download PNG'; }, 2200);
+          });
+        }
+
+        if (copyBtn) {
+          copyBtn.disabled = false;
+          copyBtn.addEventListener('click', async () => {
+            const ok = await copyScreenshotToClipboard(blob);
+            copyBtn.textContent = ok ? 'Copied!' : 'Use Download';
+            setTimeout(() => { if (copyBtn.isConnected) copyBtn.textContent = 'Copy Image'; }, 2200);
+          });
+        }
+
+        // Automatically trigger download right away, then attempt clipboard copy for Ctrl+V / Cmd+V
+        downloadScreenshot(blob, payload.fileName);
+        const autoCopied = await copyScreenshotToClipboard(blob);
+        if (descEl) {
+          descEl.textContent = autoCopied
+            ? `Your screenshot is downloaded and copied! Click Open ${channelLabel}, then press Ctrl+V (or Cmd+V) to attach it before sending.`
+            : `Your screenshot (${payload.fileName}) is downloaded! Click Open ${channelLabel} and attach it to your message as proof.`;
+        }
+      };
+
+      const handleShareClick = (e, channel) => {
+        const payload = syncLinks();
+        const isMobileShare = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (navigator.maxTouchPoints > 1 && window.innerWidth <= 900);
+
+        // Only invoke native OS share sheet on mobile/touch devices where WhatsApp/Mail
+        // reliably accept attached PNG files; on desktop always open the Winning Proof modal.
+        const canNativeShare = Boolean(
+          isMobileShare &&
+          winningFile &&
+          typeof navigator.canShare === 'function' &&
+          navigator.canShare({ files: [winningFile] }) &&
+          typeof navigator.share === 'function'
+        );
+
+        e.preventDefault();
+
+        if (canNativeShare) {
+          const fileToShare = winningFile;
+          const shareText = channel === 'wa' ? payload.waText : payload.emailBody;
+          stopCelebration();
+          navigator.share({
+            title: payload.emailSubject,
+            text: shareText,
+            files: [fileToShare]
+          }).catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            openProofModal(channel, payload);
+          });
+          return;
+        }
+
+        // Open the Winning Proof modal immediately while keeping any in-flight screenshot capture safe
+        if (winningBlob) {
+          stopCelebration();
+          openProofModal(channel, payload);
+        } else {
+          const pending = captureWinningMoment();
+          openProofModal(channel, payload);
+          pending.finally(() => stopCelebration());
+        }
+      };
+
+      if (waBtn) {
+        waBtn.addEventListener('pointerdown', syncLinks);
+        waBtn.addEventListener('click', (e) => handleShareClick(e, 'wa'));
+      }
+      if (emailBtn) {
+        emailBtn.addEventListener('pointerdown', syncLinks);
+        emailBtn.addEventListener('click', (e) => handleShareClick(e, 'email'));
+      }
+      if (closeToastBtn) {
+        closeToastBtn.addEventListener('click', stopCelebration);
+      }
+
       const renderConfetti = (now) => {
-        const elapsed = now - startTime;
+        if (!confettiActive) return;
         cctx.clearRect(0, 0, cw, ch);
-        let active = false;
         for (let i = 0; i < pieces.length; i++) {
           const p = pieces[i];
-          p.x += p.vx;
+          p.x += p.vx + Math.sin(now * 0.003 + p.phase) * 0.7;
           p.y += p.vy;
-          p.vy += 0.05;
           p.rot += p.vrot;
-          if (p.y < ch + 30) active = true;
+          if (p.y > ch + 28 || p.x < -40 || p.x > cw + 40) {
+            pieces[i] = makePiece(false);
+          }
           cctx.save();
           cctx.translate(p.x, p.y);
           cctx.rotate(p.rot);
@@ -1209,13 +1660,14 @@ document.addEventListener('DOMContentLoaded', () => {
           cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
           cctx.restore();
         }
-        if (elapsed < 6000 && active) {
-          requestAnimationFrame(renderConfetti);
-        } else {
-          confettiCanvas.remove();
-        }
+        confettiRaf = requestAnimationFrame(renderConfetti);
       };
-      requestAnimationFrame(renderConfetti);
+      confettiRaf = requestAnimationFrame(renderConfetti);
+
+      // Capture the winning moment once confetti fills the viewport and the popup is visible
+      captureTimer = setTimeout(() => {
+        if (confettiActive) captureWinningMoment();
+      }, 320);
     };
     let paddle = { x: 0.5, w: 0, h: 0 };
     let spawnTimer = 0;
@@ -1284,6 +1736,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const startGame = () => {
+      if (activeCelebrationCleanup) activeCelebrationCleanup();
+      try { celebrationSfx.load(); } catch (err) { /* ignore */ }
       score = 0; lives = 3; level = 1;
       celebrated100 = false;
       tokens = []; sparks = [];
