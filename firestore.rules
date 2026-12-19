@@ -1,0 +1,237 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Primitive Helpers
+    // ------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'faheemui635@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // ------------------------------------------------------------------------
+    // Validation Blueprints (match firebase-blueprint.json verbatim)
+    // ------------------------------------------------------------------------
+    function isValidCreativeLike(data) {
+      return data.keys().hasAll(['projectId', 'fileIndex', 'label', 'count', 'updatedAt'])
+        && data.keys().hasOnly(['projectId', 'fileIndex', 'label', 'count', 'updatedAt'])
+        && data.projectId is string
+        && data.projectId.size() >= 1
+        && data.projectId.size() <= 80
+        && data.projectId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.fileIndex is int
+        && data.fileIndex >= 0
+        && data.fileIndex <= 500
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 160
+        && data.count is int
+        && data.count >= 0
+        && data.count <= 1000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStatsOverview(data) {
+      return data.keys().hasAll(['totalLikes', 'totalChatSessions', 'totalChatMessages', 'updatedAt'])
+        && data.keys().hasOnly(['totalLikes', 'totalChatSessions', 'totalChatMessages', 'updatedAt'])
+        && data.totalLikes is int
+        && data.totalLikes >= 0
+        && data.totalLikes <= 10000000
+        && data.totalChatSessions is int
+        && data.totalChatSessions >= 0
+        && data.totalChatSessions <= 10000000
+        && data.totalChatMessages is int
+        && data.totalChatMessages >= 0
+        && data.totalChatMessages <= 10000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCloneChat(data) {
+      return data.keys().hasAll([
+          'sessionId',
+          'messageCount',
+          'firstPrompt',
+          'lastPrompt',
+          'lastStageId',
+          'deviceType',
+          'source',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sessionId',
+          'messageCount',
+          'firstPrompt',
+          'lastPrompt',
+          'lastStageId',
+          'deviceType',
+          'source',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.sessionId is string
+        && data.sessionId.size() >= 8
+        && data.sessionId.size() <= 80
+        && data.sessionId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.messageCount is int
+        && data.messageCount >= 1
+        && data.messageCount <= 200
+        && data.firstPrompt is string
+        && data.firstPrompt.size() >= 1
+        && data.firstPrompt.size() <= 300
+        && data.lastPrompt is string
+        && data.lastPrompt.size() >= 1
+        && data.lastPrompt.size() <= 300
+        && data.lastStageId is string
+        && data.lastStageId.size() <= 64
+        && data.lastStageId.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.deviceType in ['desktop', 'mobile']
+        && data.source in ['live', 'fallback']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------------
+    // Public Aggregate Creative Like Counters
+    // ------------------------------------------------------------------------
+    match /creativeLikes/{likeId} {
+      allow get: if isValidId(likeId);
+
+      // Queries are enforced to target documents with a valid projectId
+      allow list: if resource.data.projectId is string
+        && resource.data.projectId.size() >= 1
+        && resource.data.projectId.size() <= 80;
+
+      allow create: if isValidId(likeId)
+        && isValidCreativeLike(incoming())
+        && likeId == incoming().projectId + '__' + string(incoming().fileIndex)
+        && incoming().count == 1
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(likeId)
+        && isValidCreativeLike(incoming())
+        && (
+          isAdmin()
+          || (
+            incoming().projectId == existing().projectId
+            && incoming().fileIndex == existing().fileIndex
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'label', 'updatedAt'])
+            && (
+              incoming().count == existing().count + 1
+              || (existing().count > 0 && incoming().count == existing().count - 1)
+            )
+          )
+        );
+
+      allow delete: if isValidId(likeId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------------
+    // Global Summary Counters (/stats/overview)
+    // ------------------------------------------------------------------------
+    match /stats/{statId} {
+      allow get: if isValidId(statId) && statId == 'overview';
+      allow list: if false;
+
+      allow create: if isValidId(statId)
+        && statId == 'overview'
+        && isValidStatsOverview(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().totalLikes >= 0 && incoming().totalLikes <= 1
+        && incoming().totalChatSessions >= 0 && incoming().totalChatSessions <= 1
+        && incoming().totalChatMessages >= 0 && incoming().totalChatMessages <= 1;
+
+      allow update: if isValidId(statId)
+        && statId == 'overview'
+        && isValidStatsOverview(incoming())
+        && (
+          isAdmin()
+          || (
+            incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['totalLikes', 'updatedAt'])
+            && (
+              incoming().totalLikes == existing().totalLikes + 1
+              || (existing().totalLikes > 0 && incoming().totalLikes == existing().totalLikes - 1)
+            )
+          )
+          || (
+            incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['totalChatSessions', 'totalChatMessages', 'updatedAt'])
+            && incoming().totalChatSessions == existing().totalChatSessions + 1
+            && incoming().totalChatMessages == existing().totalChatMessages + 1
+          )
+          || (
+            incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['totalChatMessages', 'updatedAt'])
+            && incoming().totalChatMessages == existing().totalChatMessages + 1
+          )
+        );
+
+      allow delete: if isValidId(statId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------------
+    // Private My Clone Chat Session Logs (Write-only for visitors, Read for admin)
+    // ------------------------------------------------------------------------
+    match /cloneChats/{sessionId} {
+      allow get: if isValidId(sessionId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(sessionId)
+        && isValidCloneChat(incoming())
+        && incoming().sessionId == sessionId
+        && incoming().messageCount == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(sessionId)
+        && isValidCloneChat(incoming())
+        && (
+          isAdmin()
+          || (
+            incoming().sessionId == existing().sessionId
+            && incoming().firstPrompt == existing().firstPrompt
+            && incoming().deviceType == existing().deviceType
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'messageCount',
+              'lastPrompt',
+              'lastStageId',
+              'source',
+              'updatedAt'
+            ])
+            && incoming().messageCount == existing().messageCount + 1
+          )
+        );
+
+      allow delete: if isValidId(sessionId) && isAdmin();
+    }
+  }
+}

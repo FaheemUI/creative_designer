@@ -1239,6 +1239,30 @@
   // Submit Message -> /api/clone (Gemini Interactions API)
   // ------------------------------------------------------------------------
   let busy = false;
+  let cloneMessageCount = 0;
+  const cloneSessionId = (() => {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return `chat_${window.crypto.randomUUID().replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}`;
+      }
+    } catch {}
+    return `chat_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+  })();
+
+  const trackCloneTurn = (prompt, stageId, source) => {
+    const isFirstMessage = cloneMessageCount === 0;
+    cloneMessageCount += 1;
+    if (window.FJTelemetry && typeof window.FJTelemetry.recordCloneMessage === 'function') {
+      window.FJTelemetry.recordCloneMessage({
+        sessionId: cloneSessionId,
+        prompt,
+        stageId: stageId || activeStageId || '',
+        source,
+        isFirstMessage
+      }).catch(() => {});
+    }
+  };
+
   const submitQuestion = async (rawText) => {
     const text = (rawText || '').trim();
     if (!text || busy) return;
@@ -1265,6 +1289,7 @@
       if (isStaticHostMissingApi) {
         const fallback = localStaticGuide(text);
         if (fallback.stageId && STAGE_ITEMS[fallback.stageId]) showStage(fallback.stageId);
+        trackCloneTurn(text, fallback.stageId || activeStageId, 'fallback');
         const btn = appendMessage('clone', fallback.reply);
         history.push({ role: 'clone', text: fallback.reply });
         setOrbState('idle');
@@ -1283,6 +1308,7 @@
       if (data.stageId && STAGE_ITEMS[data.stageId]) {
         showStage(data.stageId);
       }
+      trackCloneTurn(text, data.stageId || activeStageId, 'live');
       const replyText = data.reply || "Ask me anything about Faheem's work, tools, or booking a project.";
       const btn = appendMessage('clone', replyText);
       history.push({ role: 'clone', text: replyText });

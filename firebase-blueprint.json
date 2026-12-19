@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "CreativeLike": {
+      "title": "CreativeLike",
+      "description": "Shared aggregate like counter for a single project creative file.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Project card identifier matching CASE_STUDIES keys."
+        },
+        "fileIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the creative file inside the project viewer."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Human-readable filename or creative title."
+        },
+        "count": {
+          "type": "integer",
+          "description": "Total number of active likes across all visitors."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last like or unlike event."
+        }
+      },
+      "required": ["projectId", "fileIndex", "label", "count", "updatedAt"]
+    },
+    "StatsOverview": {
+      "title": "StatsOverview",
+      "description": "Single global aggregate summary of portfolio likes and My Clone chat activity.",
+      "type": "object",
+      "properties": {
+        "totalLikes": {
+          "type": "integer",
+          "description": "Total likes across all portfolio creatives."
+        },
+        "totalChatSessions": {
+          "type": "integer",
+          "description": "Total My Clone chat sessions started."
+        },
+        "totalChatMessages": {
+          "type": "integer",
+          "description": "Total visitor messages sent to My Clone."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last recorded interaction."
+        }
+      },
+      "required": ["totalLikes", "totalChatSessions", "totalChatMessages", "updatedAt"]
+    },
+    "CloneChat": {
+      "title": "CloneChat",
+      "description": "Private session telemetry log for a visitor conversation started with My Clone.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Random client-generated session identifier."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Number of visitor messages submitted in this chat session."
+        },
+        "firstPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Opening message preview submitted by the visitor."
+        },
+        "lastPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Most recent message preview submitted by the visitor."
+        },
+        "lastStageId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Last preview stage card displayed alongside My Clone."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["desktop", "mobile"],
+          "description": "Device form factor for the session."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["live", "fallback"],
+          "description": "Whether the reply came from the live API or static guide fallback."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the chat session started."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest message in the session."
+        }
+      },
+      "required": [
+        "sessionId",
+        "messageCount",
+        "firstPrompt",
+        "lastPrompt",
+        "lastStageId",
+        "deviceType",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/creativeLikes/{likeId}": {
+      "schema": { "$ref": "#/entities/CreativeLike" },
+      "description": "Public aggregate like counts per project creative file."
+    },
+    "/stats/{statId}": {
+      "schema": { "$ref": "#/entities/StatsOverview" },
+      "description": "Global overview counters stored at /stats/overview."
+    },
+    "/cloneChats/{sessionId}": {
+      "schema": { "$ref": "#/entities/CloneChat" },
+      "description": "Admin-readable My Clone chat session metrics and prompt previews."
+    }
+  }
+}

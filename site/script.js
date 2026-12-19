@@ -3562,6 +3562,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeProjectId = null;
   let projectFiles = [];
   let projectLikeEntries = [];
+  let projectLikeCounts = {};
   let dockItems = [];
   let lastProjectFocus = null;
   let fsIndex = 0;
@@ -3603,25 +3604,71 @@ document.addEventListener('DOMContentLoaded', () => {
       const on = liked.has(i);
       const file = projectFiles[i];
       const label = file ? file.label : 'project file';
+      const count = Math.max(0, Math.floor(Number(projectLikeCounts[i]) || 0));
       btn.classList.toggle('is-liked', on);
+      btn.classList.toggle('has-count', count > 0);
       btn.setAttribute('aria-pressed', String(on));
-      btn.setAttribute('aria-label', on ? `Unlike ${label}` : `Like ${label}`);
+      btn.setAttribute(
+        'aria-label',
+        `${on ? 'Unlike' : 'Like'} ${label}${count > 0 ? ` (${count})` : ''}`
+      );
+      let countEl = btn.querySelector('.project-like__count');
+      if (count > 0) {
+        if (!countEl) {
+          countEl = document.createElement('span');
+          countEl.className = 'project-like__count';
+          countEl.setAttribute('aria-hidden', 'true');
+          btn.appendChild(countEl);
+        }
+        countEl.textContent = String(count);
+      } else if (countEl) {
+        countEl.remove();
+      }
     });
   };
 
   const toggleProjectLike = (index, btn) => {
     const liked = getLiked();
+    const file = projectFiles[index];
+    const label = file ? file.label : 'Project file';
+    const currentCount = Math.max(0, Math.floor(Number(projectLikeCounts[index]) || 0));
+    let delta = 1;
+
     if (liked.has(index)) {
       liked.delete(index);
+      delta = -1;
+      projectLikeCounts[index] = Math.max(0, currentCount - 1);
       btn.classList.remove('is-pop');
     } else {
       liked.add(index);
+      delta = 1;
+      projectLikeCounts[index] = currentCount + 1;
       btn.classList.remove('is-pop');
       void btn.offsetWidth;
       btn.classList.add('is-pop');
     }
+
     saveProjectLikes(liked);
     syncProjectLikes();
+
+    if (window.FJTelemetry && typeof window.FJTelemetry.recordCreativeLike === 'function') {
+      const targetProjectId = activeProjectId;
+      window.FJTelemetry.recordCreativeLike({
+        projectId: targetProjectId,
+        fileIndex: index,
+        label,
+        delta
+      })
+        .then((savedCount) => {
+          if (typeof savedCount === 'number' && activeProjectId === targetProjectId) {
+            projectLikeCounts[index] = savedCount;
+            syncProjectLikes();
+          }
+        })
+        .catch(() => {
+          /* local like state remains intact if offline */
+        });
+    }
   };
 
   const LIKE_SVG =
@@ -3886,7 +3933,19 @@ document.addEventListener('DOMContentLoaded', () => {
         projectLikeEntries.push({ btn: projectFsLikeBtn, index: () => fsIndex });
       }
 
+      projectLikeCounts = {};
       syncProjectLikes();
+      if (window.FJTelemetry && typeof window.FJTelemetry.fetchProjectLikeCounts === 'function') {
+        const targetProjectId = projectId;
+        window.FJTelemetry.fetchProjectLikeCounts(targetProjectId)
+          .then((counts) => {
+            if (activeProjectId === targetProjectId && counts && typeof counts === 'object') {
+              projectLikeCounts = counts;
+              syncProjectLikes();
+            }
+          })
+          .catch(() => {});
+      }
       projectView.classList.add('is-open');
       projectView.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';

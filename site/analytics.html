@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Insights &mdash; Faheem J</title>
+  <meta name="description" content="Private analytics dashboard tracking creative likes and My Clone chat sessions." />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+  <script>
+    try {
+      if (localStorage.getItem('fj-theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261219o" />
+</head>
+<body class="analytics-page">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <div class="header__left">
+        <a href="index.html" class="brand" aria-label="Faheem J Home">
+          <img class="brand__mark" src="assets/img/logo.png" alt="" width="30" height="30" />
+          <span class="brand__name">Faheem J</span>
+        </a>
+      </div>
+
+      <div class="header__right">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.2" />
+            <path d="M8 1.2v1.7M8 13.1v1.7M14.8 8h-1.7M2.9 8H1.2M12.8 3.2l-1.2 1.2M4.4 11.6l-1.2 1.2M12.8 12.8l-1.2-1.2M4.4 4.4 3.2 3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.6 9.7A5.7 5.7 0 0 1 6.3 2.4a5.7 5.7 0 1 0 7.3 7.3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <a href="index.html" class="btn btn--ghost btn--sm header-cta">
+          <span>Back to Portfolio</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="analytics-main">
+    <section class="container analytics-wrap">
+      <div class="analytics-head">
+        <div>
+          <span class="mono-label section-kicker">Owner Dashboard</span>
+          <h1 class="analytics-title">Portfolio <em class="serif-italic">Insights</em></h1>
+          <p class="analytics-sub">Live creative likes and My Clone conversation metrics synced from Firestore.</p>
+        </div>
+
+        <div class="analytics-head__actions" id="analytics-authed-actions" hidden>
+          <button type="button" class="btn btn--ghost btn--sm" id="analytics-refresh">
+            <span>Refresh Data</span>
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" id="analytics-signout">
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Auth Gate -->
+      <div class="analytics-gate" id="analytics-gate">
+        <h2 class="analytics-gate__title" id="analytics-gate-title">Sign in to view private chat insights</h2>
+        <p class="analytics-gate__desc" id="analytics-gate-desc">
+          Sign in with your portfolio owner Google account to inspect recent My Clone chats alongside creative likes.
+        </p>
+        <div class="analytics-gate__btns">
+          <button type="button" class="btn btn--primary" id="analytics-signin">
+            <span>Continue with Google</span>
+          </button>
+          <button type="button" class="btn btn--ghost" id="analytics-gate-signout" hidden>
+            <span>Switch Account</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Notice -->
+      <div class="analytics-error" id="analytics-error" role="alert" hidden></div>
+
+      <!-- Summary KPIs -->
+      <div class="analytics-kpis" id="analytics-kpis" hidden>
+        <div class="analytics-kpi">
+          <span class="mono-label">Creative Likes</span>
+          <strong class="analytics-kpi__val" id="kpi-likes">0</strong>
+        </div>
+        <div class="analytics-kpi">
+          <span class="mono-label">Chats Started</span>
+          <strong class="analytics-kpi__val" id="kpi-sessions">0</strong>
+        </div>
+        <div class="analytics-kpi">
+          <span class="mono-label">Messages Sent</span>
+          <strong class="analytics-kpi__val" id="kpi-messages">0</strong>
+        </div>
+      </div>
+
+      <!-- Data Panels -->
+      <div class="analytics-grid" id="analytics-grid" hidden>
+        <section class="analytics-panel" aria-labelledby="panel-likes-title">
+          <div class="analytics-panel__head">
+            <h2 id="panel-likes-title">Most-Liked Creatives</h2>
+            <span class="mono-label" id="likes-panel-count">0 items</span>
+          </div>
+          <div class="analytics-list" id="likes-list">
+            <p class="analytics-empty">No likes recorded yet.</p>
+          </div>
+        </section>
+
+        <section class="analytics-panel" aria-labelledby="panel-chats-title">
+          <div class="analytics-panel__head">
+            <h2 id="panel-chats-title">Recent My Clone Chats</h2>
+            <span class="mono-label" id="chats-panel-count">0 chats</span>
+          </div>
+          <div class="analytics-list" id="chats-list">
+            <p class="analytics-empty">No chats recorded yet.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="mono-label">&copy; 2026 Faheem J. Private Owner Insights.</span>
+      <a href="index.html" class="mono-label footer__top">Portfolio Home &uarr;</a>
+    </div>
+  </footer>
+
+  <script type="module" src="analytics.js?v=20261219o"></script>
+</body>
+</html>
