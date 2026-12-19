@@ -816,18 +816,36 @@
     if (orbState === 'speaking') setOrbState('idle');
   };
 
-  const speakBrowserFallback = (text, seq, btn) => {
+  const loadSpeechVoices = () => new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) return resolve([]);
+    const existing = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    if (existing.length) return resolve(existing);
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.speechSynthesis.onvoiceschanged = null;
+      resolve(window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : []);
+    };
+    window.speechSynthesis.onvoiceschanged = finish;
+    setTimeout(finish, 350);
+  });
+
+  const speakBrowserFallback = async (text, seq, btn) => {
     if (!('speechSynthesis' in window)) {
       resetSpeakBtn(btn, 'Listen');
       if (orbState === 'speaking') setOrbState('idle');
       return;
     }
     try {
+      const voices = await loadSpeechVoices();
+      if (seq !== speakSeq) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const indianVoice = voices.find((v) => /en[-_]in/i.test(v.lang)) ||
-        voices.find((v) => /india|rishi|neerja|heera|ravi/i.test(v.name));
+      const indianMale = voices.find((v) => /en[-_]in/i.test(v.lang) && /prabhat|rishi|ravi|male|natural/i.test(v.name));
+      const indianVoice = indianMale ||
+        voices.find((v) => /en[-_]in/i.test(v.lang)) ||
+        voices.find((v) => /india|prabhat|rishi|neerja|heera|ravi/i.test(v.name));
       if (indianVoice) utter.voice = indianVoice;
       utter.lang = 'en-IN';
       utter.rate = 0.96;
@@ -935,6 +953,7 @@
       const contentType = res.headers.get('content-type') || '';
       const isStaticHostMissingApi = res.status === 404 || !contentType.includes('application/json');
       if (isStaticHostMissingApi) {
+        setNote('Using device voice — deploy the full repo to Netlify with GEMINI_API_KEY for the AI voice.');
         speakBrowserFallback(clean, seq, btn);
         return;
       }

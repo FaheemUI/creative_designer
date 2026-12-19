@@ -1,0 +1,17 @@
+[build]
+  command = "echo 'Publishing site/ with Netlify Functions'"
+  publish = "site"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/clone/speak"
+  to = "/.netlify/functions/clone-speak"
+  status = 200
+
+[[redirects]]
+  from = "/api/clone"
+  to = "/.netlify/functions/clone"
+  status = 200
