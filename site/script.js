@@ -481,7 +481,7 @@ const CASE_STUDIES = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  /* 1. Live Clock in Hero */
+  /* 1. Live Clock in Hero (with seasonal December snowflake marker) */
   const clockEl = document.getElementById('local-clock');
   const updateClock = () => {
     if (!clockEl) return;
@@ -491,7 +491,20 @@ document.addEventListener('DOMContentLoaded', () => {
       minute: '2-digit',
       hour12: false
     });
-    clockEl.textContent = `LOCAL ${formatted}`;
+    if (!clockEl.dataset.festiveReady) {
+      clockEl.dataset.festiveReady = '1';
+      clockEl.classList.add('hero__clock--festive');
+      clockEl.innerHTML =
+        '<svg class="hero__season-flake" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+        '<path d="M8 1v14M1.94 4.5l12.12 7M14.06 4.5L1.94 11.5M6.3 2.5L8 4.2l1.7-1.7M6.3 13.5L8 11.8l1.7 1.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg><span class="hero__clock-text"></span>';
+    }
+    const textSpan = clockEl.querySelector('.hero__clock-text');
+    if (textSpan) {
+      textSpan.textContent = `DEC EDITION · LOCAL ${formatted}`;
+    } else {
+      clockEl.textContent = `DEC EDITION · LOCAL ${formatted}`;
+    }
   };
   updateClock();
   setInterval(updateClock, 30000);
@@ -1673,6 +1686,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let spawnTimer = 0;
     let spawnRate = 100; // frames between spawns
     const keys = { left: false, right: false };
+    const gameSnow = Array.from({ length: 24 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.9 + Math.random() * 1.5,
+      vy: 0.0014 + Math.random() * 0.0022,
+      vx: (Math.random() - 0.5) * 0.0007,
+      a: 0.25 + Math.random() * 0.4
+    }));
 
     const resize = () => {
       const rect = gameWrap.getBoundingClientRect();
@@ -1690,22 +1711,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const spawnToken = () => {
       const size = W * 0.062;
+      const isOrnament = Math.random() < 0.2;
       const tool = TOOL_LOGOS[Math.floor(Math.random() * TOOL_LOGOS.length)];
       tokens.push({
         x: size + Math.random() * (W - size * 2),
         y: -size,
         vy: (1.3 + Math.random() * 0.9) * (1 + level * 0.1),
-        logo: tool.img,
-        label: tool.label,
+        logo: isOrnament ? null : tool.img,
+        label: isOrnament ? '★' : tool.label,
+        kind: isOrnament ? 'ornament' : 'tool',
+        points: isOrnament ? 2 : 1,
         size,
-        hue: Math.random() > 0.2 ? ACCENT : '#fff',
+        hue: isOrnament ? '#e6c589' : (Math.random() > 0.2 ? ACCENT : '#fff'),
         pulse: Math.random() * Math.PI * 2
       });
     };
 
-    const spawnSparks = (x, y, color) => {
-      for (let i = 0; i < 10; i++) {
-        const angle = (Math.PI * 2 * i) / 10;
+    const spawnSparks = (x, y, color, count = 10) => {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
         sparks.push({
           x, y,
           vx: Math.cos(angle) * (1.5 + Math.random() * 2.5),
@@ -1771,6 +1795,20 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
       }
 
+      // Subtle December snowfall inside game viewport
+      for (let i = 0; i < gameSnow.length; i++) {
+        const fl = gameSnow[i];
+        fl.y += fl.vy;
+        fl.x += fl.vx + Math.sin(fl.y * 10 + i) * 0.0004;
+        if (fl.y > 1.04) { fl.y = -0.04; fl.x = Math.random(); }
+        if (fl.x < -0.02) fl.x = 1.02;
+        if (fl.x > 1.02) fl.x = -0.02;
+        ctx.beginPath();
+        ctx.arc(fl.x * W, fl.y * H, fl.r, 0, Math.PI * 2);
+        ctx.fillStyle = isLight ? `rgba(138,106,63,${fl.a * 0.45})` : `rgba(244,244,240,${fl.a * 0.55})`;
+        ctx.fill();
+      }
+
       // Keyboard movement (Arrow keys / A-D), only while the game is running
       if (keys.left) paddle.x -= 0.022;
       if (keys.right) paddle.x += 0.022;
@@ -1798,13 +1836,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Catch check
         const dist = Math.abs(t.x - px);
         if (t.y + t.size >= py && t.y - t.size < py + paddle.h * 0.5 && dist < paddle.w / 2 + t.size * 0.5) {
-          score++;
+          score += t.points || 1;
           setHUD();
           if (score >= 100 && !celebrated100) {
             celebrated100 = true;
             launchCelebrationConfetti();
           }
-          spawnSparks(t.x, py, t.hue);
+          spawnSparks(t.x, py, t.hue, t.kind === 'ornament' ? 16 : 10);
           tokens.splice(i, 1);
           continue;
         }
@@ -1818,32 +1856,69 @@ document.addEventListener('DOMContentLoaded', () => {
           continue;
         }
 
-        // Coin: light disc + glowing accent ring
+        // Coin or Christmas Star Ornament
         const glow = 6 + Math.sin(t.pulse) * 3;
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, t.size, 0, Math.PI * 2);
-        ctx.fillStyle = isLight ? '#ffffff' : 'rgba(250, 248, 243, 0.96)';
-        ctx.fill();
-        ctx.shadowColor = isLight ? 'rgba(10,10,11,0.16)' : t.hue;
-        ctx.shadowBlur  = glow;
-        ctx.strokeStyle = isLight ? 'rgba(138,106,63,0.65)' : t.hue;
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
+        if (t.kind === 'ornament') {
+          ctx.save();
+          // Tiny gold hanger cap
+          ctx.strokeStyle = isLight ? '#8a6a3f' : '#e6c589';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y - t.size * 1.06, t.size * 0.22, 0, Math.PI * 2);
+          ctx.stroke();
 
-        // Tool logo (falls back to its name until the image is ready)
-        const logo = t.logo;
-        if (logo && logo.complete && logo.naturalWidth > 0) {
-          const fit = Math.min((t.size * 1.5) / logo.naturalWidth, (t.size * 1.05) / logo.naturalHeight);
-          const dw = logo.naturalWidth * fit;
-          const dh = logo.naturalHeight * fit;
-          ctx.drawImage(logo, t.x - dw / 2, t.y - dh / 2, dw, dh);
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.size, 0, Math.PI * 2);
+          const oGrad = ctx.createRadialGradient(
+            t.x - t.size * 0.3, t.y - t.size * 0.3, t.size * 0.12,
+            t.x, t.y, t.size
+          );
+          oGrad.addColorStop(0, '#f5e6c8');
+          oGrad.addColorStop(0.55, '#d9b574');
+          oGrad.addColorStop(1, '#9e3b38');
+          ctx.fillStyle = oGrad;
+          ctx.shadowColor = '#e6c589';
+          ctx.shadowBlur = glow + 4;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Crisp 4-point star emblem inside ornament
+          const sr = t.size * 0.56;
+          ctx.beginPath();
+          ctx.moveTo(t.x, t.y - sr);
+          ctx.quadraticCurveTo(t.x, t.y, t.x + sr, t.y);
+          ctx.quadraticCurveTo(t.x, t.y, t.x, t.y + sr);
+          ctx.quadraticCurveTo(t.x, t.y, t.x - sr, t.y);
+          ctx.quadraticCurveTo(t.x, t.y, t.x, t.y - sr);
+          ctx.fillStyle = '#fff9ee';
+          ctx.fill();
+          ctx.restore();
         } else {
-          ctx.font = `bold ${t.size * 0.42}px 'Space Mono', monospace`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#14141a';
-          ctx.fillText(t.label, t.x, t.y);
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.size, 0, Math.PI * 2);
+          ctx.fillStyle = isLight ? '#ffffff' : 'rgba(250, 248, 243, 0.96)';
+          ctx.fill();
+          ctx.shadowColor = isLight ? 'rgba(10,10,11,0.16)' : t.hue;
+          ctx.shadowBlur  = glow;
+          ctx.strokeStyle = isLight ? 'rgba(138,106,63,0.65)' : t.hue;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Tool logo (falls back to its name until the image is ready)
+          const logo = t.logo;
+          if (logo && logo.complete && logo.naturalWidth > 0) {
+            const fit = Math.min((t.size * 1.5) / logo.naturalWidth, (t.size * 1.05) / logo.naturalHeight);
+            const dw = logo.naturalWidth * fit;
+            const dh = logo.naturalHeight * fit;
+            ctx.drawImage(logo, t.x - dw / 2, t.y - dh / 2, dw, dh);
+          } else {
+            ctx.font = `bold ${t.size * 0.42}px 'Space Mono', monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#14141a';
+            ctx.fillText(t.label, t.x, t.y);
+          }
         }
       }
 
@@ -1858,12 +1933,14 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fill();
       }
 
-      // Draw paddle
+      // Draw paddle (festive champagne-gold & subtle holly-crimson tips)
       const pr = paddle.h / 2;
       const gradient = ctx.createLinearGradient(px - paddle.w / 2, 0, px + paddle.w / 2, 0);
-      gradient.addColorStop(0, `rgba(${accentRGB},0.16)`);
-      gradient.addColorStop(0.5, `rgba(${accentRGB},0.85)`);
-      gradient.addColorStop(1, `rgba(${accentRGB},0.16)`);
+      gradient.addColorStop(0, 'rgba(176, 62, 58, 0.72)');
+      gradient.addColorStop(0.18, `rgba(${accentRGB},0.42)`);
+      gradient.addColorStop(0.5, `rgba(${accentRGB},0.92)`);
+      gradient.addColorStop(0.82, `rgba(${accentRGB},0.42)`);
+      gradient.addColorStop(1, 'rgba(52, 108, 78, 0.72)');
 
       ctx.shadowColor = accentColor;
       ctx.shadowBlur  = isLight ? 8 : 14;
@@ -1938,11 +2015,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const REPEL_RADIUS = 82;
     const isCoarseDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
     const hintEl = footerName.querySelector('.footer-name__hint');
-    if (hintEl && isCoarseDevice) {
-      hintEl.textContent = 'Touch & scratch across the name';
+    if (hintEl) {
+      hintEl.textContent = isCoarseDevice
+        ? 'Season’s Greetings · Touch & scratch across the name'
+        : 'Season’s Greetings · Move cursor over the name';
     }
 
     let parts = [];
+    let footerStars = [];
     let fw = 0;
     let fh = 0;
     let fRaf = null;
@@ -1955,6 +2035,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let my = -9999;
     let svx = 0;
     let svy = 0;
+
+    const spawnFooterStar = (x, y) => {
+      if (footerStars.length > 48) return;
+      footerStars.push({
+        x: x + (Math.random() - 0.5) * 28,
+        y: y + (Math.random() - 0.5) * 24,
+        vx: (Math.random() - 0.5) * 1.4 + svx * 0.08,
+        vy: -0.4 - Math.random() * 1.2 + svy * 0.06,
+        r: 2.2 + Math.random() * 2.8,
+        alpha: 0.95,
+        gold: Math.random() > 0.35
+      });
+    };
 
     const buildNameParticles = () => {
       const rect = footerName.getBoundingClientRect();
@@ -2009,12 +2102,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const drawName = () => {
       fctx.clearRect(0, 0, fw, fh);
-      fctx.fillStyle = 'rgba(217, 195, 163, 0.94)';
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      fctx.fillStyle = isLight ? 'rgba(138, 106, 63, 0.92)' : 'rgba(217, 195, 163, 0.94)';
       const dot = 1.7;
       const activeRadius = isTouchActive ? Math.max(54, Math.min(84, Math.round(fw * 0.17))) : REPEL_RADIUS;
       const activeR2 = activeRadius * activeRadius;
       const activeStrength = isTouchActive ? 7.2 : 6;
       let moving = false;
+
+      if (hot && Math.random() < 0.45) {
+        spawnFooterStar(mx, my);
+      }
 
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
@@ -2043,6 +2141,31 @@ document.addEventListener('DOMContentLoaded', () => {
           moving = true;
         }
         fctx.fillRect(p.x, p.y, dot, dot);
+      }
+
+      // Draw festive 4-point star sparkles along hover / scratch wake
+      for (let i = footerStars.length - 1; i >= 0; i--) {
+        const st = footerStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.vy += 0.03;
+        st.alpha -= 0.025;
+        if (st.alpha <= 0) {
+          footerStars.splice(i, 1);
+          continue;
+        }
+        moving = true;
+        const r = st.r;
+        fctx.beginPath();
+        fctx.moveTo(st.x, st.y - r);
+        fctx.quadraticCurveTo(st.x, st.y, st.x + r, st.y);
+        fctx.quadraticCurveTo(st.x, st.y, st.x, st.y + r);
+        fctx.quadraticCurveTo(st.x, st.y, st.x - r, st.y);
+        fctx.quadraticCurveTo(st.x, st.y, st.x, st.y - r);
+        fctx.fillStyle = st.gold
+          ? (isLight ? `rgba(138, 106, 63, ${st.alpha})` : `rgba(235, 206, 152, ${st.alpha})`)
+          : (isLight ? `rgba(94, 94, 102, ${st.alpha * 0.8})` : `rgba(255, 255, 255, ${st.alpha})`);
+        fctx.fill();
       }
 
       svx *= 0.7;
@@ -4249,6 +4372,7 @@ document.addEventListener('DOMContentLoaded', () => {
     '.btn',
     '.email-copy-btn',
     '.social-link',
+    '.footer__snow-toggle',
     '.footer__top',
     '.theme-toggle',
     '.menu-toggle'
@@ -4346,4 +4470,253 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('touchend', scheduleTouchClear, { passive: true });
   document.addEventListener('touchcancel', clearTouchHot, { passive: true });
+
+  /* ==========================================================================
+     18. Festive December / Christmas Edition (All Pages, Touch & Cursor Wind)
+     ========================================================================== */
+  (() => {
+    // 1) Add architectural North Star holiday ornament to the brand mark
+    document.querySelectorAll('.brand').forEach((brand) => {
+      const mark = brand.querySelector('.brand__mark');
+      if (!mark || brand.querySelector('.brand__holiday-star')) return;
+      const wrap = document.createElement('span');
+      wrap.className = 'brand__mark-wrap';
+      mark.parentNode.insertBefore(wrap, mark);
+      wrap.appendChild(mark);
+      const star = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      star.setAttribute('class', 'brand__holiday-star');
+      star.setAttribute('viewBox', '0 0 16 16');
+      star.setAttribute('fill', 'none');
+      star.setAttribute('aria-hidden', 'true');
+      star.innerHTML =
+        '<path d="M8 0.8L9.65 6.35L15.2 8L9.65 9.65L8 15.2L6.35 9.65L0.8 8L6.35 6.35L8 0.8Z" fill="currentColor"/>';
+      wrap.appendChild(star);
+    });
+
+    if (prefersReducedMotion) return;
+
+    // 2) Global ambient snowfall canvas reacting to mouse & mobile touch/scratch wind
+    let snowEnabled = true;
+    try {
+      if (localStorage.getItem('fj-snow') === 'off') snowEnabled = false;
+    } catch (e) {}
+
+    const snowCanvas = document.createElement('canvas');
+    snowCanvas.id = 'festive-snow';
+    snowCanvas.className = 'festive-snow';
+    snowCanvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(snowCanvas);
+    const sctx = snowCanvas.getContext('2d');
+    if (!sctx) return;
+
+    let sw = window.innerWidth;
+    let sh = window.innerHeight;
+    let sdpr = 1;
+    let snowRaf = null;
+    let windX = 0;
+    let lastPx = null;
+    let lastPy = null;
+    let ptrX = -9999;
+    let ptrY = -9999;
+    let ptrActive = false;
+    let ptrFadeTimer = null;
+
+    const FLAKE_COUNT = sw < 680 ? 38 : 68;
+    const flakes = [];
+
+    const makeFlake = (randomY) => {
+      const layer = Math.random();
+      const kind = layer > 0.86 ? 'crystal' : (layer > 0.62 ? 'gold' : 'dot');
+      return {
+        x: Math.random() * sw,
+        y: randomY ? Math.random() * sh : -12 - Math.random() * 40,
+        r: kind === 'crystal' ? (3.2 + Math.random() * 2.8) : (1.1 + layer * 2.2),
+        vy: 0.36 + layer * 0.82,
+        vx: (Math.random() - 0.5) * 0.28,
+        driftPhase: Math.random() * Math.PI * 2,
+        driftSpeed: 0.008 + Math.random() * 0.015,
+        rot: Math.random() * Math.PI,
+        rotSpeed: (Math.random() - 0.5) * 0.016,
+        alpha: kind === 'gold' ? (0.36 + Math.random() * 0.34) : (0.24 + layer * 0.42),
+        kind
+      };
+    };
+
+    const resizeSnow = () => {
+      sw = window.innerWidth;
+      sh = window.innerHeight;
+      sdpr = Math.min(window.devicePixelRatio || 1, 2);
+      snowCanvas.width = Math.round(sw * sdpr);
+      snowCanvas.height = Math.round(sh * sdpr);
+      sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
+      if (flakes.length === 0) {
+        for (let i = 0; i < FLAKE_COUNT; i++) flakes.push(makeFlake(true));
+      }
+    };
+
+    const drawCrystal = (x, y, r, rot) => {
+      sctx.save();
+      sctx.translate(x, y);
+      sctx.rotate(rot);
+      sctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        const dx = Math.cos(a) * r;
+        const dy = Math.sin(a) * r;
+        sctx.moveTo(-dx, -dy);
+        sctx.lineTo(dx, dy);
+      }
+      sctx.stroke();
+      sctx.restore();
+    };
+
+    const tickSnow = () => {
+      if (!snowEnabled) {
+        snowRaf = null;
+        return;
+      }
+      sctx.clearRect(0, 0, sw, sh);
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      windX *= 0.94;
+
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.driftPhase += f.driftSpeed;
+        f.rot += f.rotSpeed;
+
+        // Cursor or mobile touch-scratch breeze wake
+        if (ptrActive) {
+          const dx = f.x - ptrX;
+          const dy = f.y - ptrY;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 12100 && d2 > 1) {
+            const d = Math.sqrt(d2);
+            const push = (1 - d / 110) * 0.48;
+            f.vx += (dx / d) * push + windX * 0.08;
+            f.vy += (dy / d) * push * 0.35;
+          }
+        }
+
+        f.vx *= 0.97;
+        f.vy = Math.max(0.28, Math.min(2.6, f.vy * 0.99 + 0.008));
+        f.x += f.vx + Math.sin(f.driftPhase) * 0.32 + windX * 0.14;
+        f.y += f.vy;
+
+        if (f.y > sh + 16) {
+          flakes[i] = makeFlake(false);
+          continue;
+        }
+        if (f.x < -16) f.x = sw + 14;
+        if (f.x > sw + 16) f.x = -14;
+
+        if (f.kind === 'gold') {
+          sctx.fillStyle = isLight
+            ? `rgba(138, 106, 63, ${f.alpha * 0.85})`
+            : `rgba(217, 195, 163, ${f.alpha})`;
+          sctx.beginPath();
+          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sctx.fill();
+        } else if (f.kind === 'crystal') {
+          sctx.strokeStyle = isLight
+            ? `rgba(120, 102, 78, ${f.alpha * 0.72})`
+            : `rgba(244, 244, 240, ${f.alpha * 0.75})`;
+          sctx.lineWidth = 0.9;
+          drawCrystal(f.x, f.y, f.r, f.rot);
+        } else {
+          sctx.fillStyle = isLight
+            ? `rgba(110, 114, 126, ${f.alpha * 0.55})`
+            : `rgba(244, 244, 240, ${f.alpha})`;
+          sctx.beginPath();
+          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sctx.fill();
+        }
+      }
+
+      snowRaf = requestAnimationFrame(tickSnow);
+    };
+
+    const injectSnowPointer = (x, y) => {
+      if (lastPx !== null) {
+        windX = Math.max(-9, Math.min(9, (x - lastPx) * 0.25));
+      }
+      lastPx = x;
+      lastPy = y;
+      ptrX = x;
+      ptrY = y;
+      ptrActive = true;
+      clearTimeout(ptrFadeTimer);
+      ptrFadeTimer = setTimeout(() => {
+        ptrActive = false;
+        lastPx = null;
+        lastPy = null;
+      }, 260);
+    };
+
+    window.addEventListener('mousemove', (e) => injectSnowPointer(e.clientX, e.clientY), { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length) {
+        injectSnowPointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', resizeSnow);
+
+    // 3) Quiet inline Snowfall toggle inside footer bar (zero header bloat)
+    let toggleBtn = null;
+    const footerInner = document.querySelector('.footer__inner');
+    if (footerInner) {
+      const topLink = footerInner.querySelector('.footer__top');
+      const actions = document.createElement('div');
+      actions.className = 'footer__actions';
+
+      toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'mono-label footer__snow-toggle';
+      toggleBtn.id = 'snow-toggle';
+      toggleBtn.innerHTML =
+        '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+        '<path d="M8 1v14M1.94 4.5l12.12 7M14.06 4.5L1.94 11.5M6.3 2.5L8 4.2l1.7-1.7M6.3 13.5L8 11.8l1.7 1.7" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg><span class="footer__snow-label"></span>';
+
+      if (topLink) {
+        footerInner.insertBefore(actions, topLink);
+        actions.appendChild(toggleBtn);
+        actions.appendChild(topLink);
+      } else {
+        footerInner.appendChild(actions);
+        actions.appendChild(toggleBtn);
+      }
+    }
+
+    const syncSnowState = () => {
+      snowCanvas.classList.toggle('is-active', snowEnabled);
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', snowEnabled ? 'true' : 'false');
+        const label = toggleBtn.querySelector('.footer__snow-label');
+        if (label) label.textContent = snowEnabled ? 'Snowfall On' : 'Snowfall Off';
+      }
+      if (snowEnabled && !snowRaf) {
+        snowRaf = requestAnimationFrame(tickSnow);
+      } else if (!snowEnabled) {
+        if (snowRaf) {
+          cancelAnimationFrame(snowRaf);
+          snowRaf = null;
+        }
+        sctx.clearRect(0, 0, sw, sh);
+      }
+    };
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        snowEnabled = !snowEnabled;
+        try {
+          localStorage.setItem('fj-snow', snowEnabled ? 'on' : 'off');
+        } catch (e) {}
+        syncSnowState();
+      });
+    }
+
+    resizeSnow();
+    syncSnowState();
+  })();
 });
+

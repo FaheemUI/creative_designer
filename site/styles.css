@@ -294,6 +294,14 @@ button {
   letter-spacing: -0.02em;
 }
 
+.brand__mark-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .brand__mark {
   width: 30px;
   height: 30px;
@@ -301,6 +309,22 @@ button {
   object-fit: cover;
   display: block;
   flex-shrink: 0;
+}
+
+.brand__holiday-star {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+  filter: drop-shadow(0 0 6px rgba(217, 195, 163, 0.55));
+  pointer-events: none;
+  animation: holidayStarTwinkle 4.2s ease-in-out infinite;
+}
+
+html[data-theme='light'] .brand__holiday-star {
+  filter: drop-shadow(0 0 4px rgba(138, 106, 63, 0.32));
 }
 
 .brand__name {
@@ -1657,6 +1681,47 @@ html[data-theme='light'] .theme-toggle {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+}
+
+.footer__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.35rem;
+  flex-wrap: wrap;
+}
+
+.footer__snow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.25rem 0;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color 0.25s ease, transform 0.25s var(--ease-out-expo);
+}
+
+.footer__snow-toggle svg {
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+  transition: transform 0.55s var(--ease-out-expo), opacity 0.25s ease;
+}
+
+.footer__snow-toggle[aria-pressed='false'] svg {
+  color: var(--text-dim);
+  opacity: 0.55;
+}
+
+.footer__snow-toggle:hover,
+.footer__snow-toggle.is-touch-hot,
+.footer__snow-toggle:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.footer__snow-toggle:hover svg,
+.footer__snow-toggle.is-touch-hot svg {
+  transform: rotate(60deg);
 }
 
 .footer__top:hover,
@@ -6302,3 +6367,53 @@ html[data-theme='light'] .clone-dock__btn.is-active {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Festive December / Christmas Seasonal Layer
+   ========================================================================== */
+.festive-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.festive-snow.is-active {
+  opacity: 1;
+}
+
+html.is-intro-active .festive-snow {
+  opacity: 0;
+}
+
+.hero__clock--festive {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.hero__season-flake {
+  width: 11px;
+  height: 11px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+@keyframes holidayStarTwinkle {
+  0%, 100% { opacity: 0.86; transform: scale(1) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.12) rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand__holiday-star {
+    animation: none;
+  }
+  .festive-snow {
+    display: none;
+  }
+}
+
