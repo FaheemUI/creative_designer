@@ -216,6 +216,17 @@ app.post('/api/clone', async (req, res) => {
   return res.status(status >= 400 && status < 600 ? status : 502).json({ error: message });
 });
 
+// In-memory LRU cache for synthesized voice clips so repeated phrases do not burn quota
+const ttsCache = new Map();
+const setTtsCache = (key, value) => {
+  if (ttsCache.has(key)) ttsCache.delete(key);
+  if (ttsCache.size >= 40) {
+    const oldestKey = ttsCache.keys().next().value;
+    ttsCache.delete(oldestKey);
+  }
+  ttsCache.set(key, value);
+};
+
 // Humanized Indian English voice synthesis using Gemini TTS
 app.post('/api/clone/speak', async (req, res) => {
   const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
@@ -237,49 +248,70 @@ app.post('/api/clone/speak', async (req, res) => {
     .replace(/\s+/g, ' ')
     .trim();
 
-  try {
-    const interaction = await audioAi.interactions.create({
-      model: 'gemini-3.8-flash-lite-tts',
-      input: [
-        {
-          type: 'text',
-          text: spokenText,
-          annotations: [
+  const cached = ttsCache.get(spokenText);
+  if (cached) {
+    return res.json(cached);
+  }
+
+  const ttsModels = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
+  let lastErr = null;
+
+  for (const model of ttsModels) {
+    try {
+      const interaction = await audioAi.interactions.create({
+        model,
+        input: [
+          {
+            type: 'text',
+            text: spokenText,
+            annotations: [
+              {
+                type: 'speech_metadata',
+                style: 'Warm, grounded young Indian male creative designer in his mid-20s speaking natural conversational Indian English with authentic pronunciation, relaxed human rhythm, subtle warmth, and no robotic stiffness'
+              }
+            ]
+          }
+        ],
+        response_format: { type: 'audio' },
+        generation_config: {
+          speech_config: [
             {
-              type: 'speech_metadata',
-              style: 'Warm, grounded young Indian male creative designer in his mid-20s speaking natural conversational Indian English with authentic pronunciation, relaxed human rhythm, subtle warmth, and no robotic stiffness'
+              language: 'en-IN',
+              voice: 'Charon'
             }
           ]
-        }
-      ],
-      response_format: { type: 'audio' },
-      generation_config: {
-        speech_config: [
-          {
-            language: 'en-IN',
-            voice: 'Charon'
-          }
-        ]
-      },
-      store: false
-    });
+        },
+        store: false
+      });
 
-    const audio = interaction.output_audio;
-    if (!audio?.data) {
-      return res.status(502).json({ error: 'No audio returned from voice synthesis.' });
+      const audio = interaction.output_audio;
+      if (!audio?.data) {
+        lastErr = new Error(`No audio returned from ${model}`);
+        continue;
+      }
+
+      const payload = {
+        audioBase64: audio.data,
+        mimeType: audio.mime_type || 'audio/wav'
+      };
+      setTtsCache(spokenText, payload);
+      return res.json(payload);
+    } catch (err) {
+      lastErr = err;
+      const errStatus = Number(err?.status || err?.statusCode) || 0;
+      console.warn(`[clone TTS warning] ${model} (${errStatus}):`, err?.message || err);
+      if (errStatus !== 429 && errStatus !== 503 && errStatus !== 500 && errStatus !== 502) {
+        break;
+      }
     }
-
-    return res.json({
-      audioBase64: audio.data,
-      mimeType: audio.mime_type || 'audio/wav'
-    });
-  } catch (err) {
-    const status = Number(err?.status || err?.statusCode) || 502;
-    console.error('[clone TTS error]', err?.message || err);
-    return res.status(status >= 400 && status < 600 ? status : 502).json({
-      error: 'Voice generation had a hiccup. You can still read the reply or retry.'
-    });
   }
+
+  const status = Number(lastErr?.status || lastErr?.statusCode) || 502;
+  console.error('[clone TTS error]', lastErr?.message || lastErr);
+  const message = status === 429
+    ? 'Free-tier Gemini voice quota reached right now. Using your device voice instead, or switch to a billing-enabled key in Settings > Secrets.'
+    : 'Voice generation had a hiccup. You can still read the reply or retry.';
+  return res.status(status >= 400 && status < 600 ? status : 502).json({ error: message });
 });
 
 app.use(express.static(siteDir, {

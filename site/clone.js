@@ -943,10 +943,14 @@
       if (seq !== speakSeq) return;
 
       if (!res.ok || !data?.audioBase64) {
-        resetSpeakBtn(btn, 'Listen');
-        if (activeSpeakBtn === btn) activeSpeakBtn = null;
-        if (orbState === 'speaking') setOrbState('idle');
         if (data?.error) setNote(data.error);
+        if (res.status === 429 || res.status >= 500) {
+          speakBrowserFallback(clean, seq, btn);
+        } else {
+          resetSpeakBtn(btn, 'Listen');
+          if (activeSpeakBtn === btn) activeSpeakBtn = null;
+          if (orbState === 'speaking') setOrbState('idle');
+        }
         return;
       }
 
