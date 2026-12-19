@@ -22,7 +22,7 @@
       }
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261219e" />
+  <link rel="stylesheet" href="styles.css?v=20261219i" />
 </head>
 <body>
   <!-- Custom Cursor (Desktop Only) -->
@@ -123,7 +123,7 @@
             <div class="hero__bottom reveal">
               <p class="hero__lead">
                 UI/UX and web design are the core, supported by brand and graphic work, then motion and
-                video for the campaigns that need to move. Hover a discipline to see where it sits.
+                video for the campaigns that need to move. Switch a track or pick any tool to see how it ships.
               </p>
 
               <div class="hero__actions">
@@ -138,24 +138,39 @@
             </div>
           </div>
 
-          <!-- Right: interactive capability radar -->
-          <div class="skills-viz reveal" aria-label="Interactive capability radar chart">
-            <div class="skills-viz__frame">
-              <canvas class="skills-viz__canvas" id="skills-canvas" aria-hidden="true"></canvas>
+          <!-- Right: Interactive Stack & Deliverable Workbench -->
+          <div class="skills-viz reveal" id="skills-workbench" aria-label="Interactive stack and deliverable explorer">
+            <div class="workbench__tabs" role="tablist" aria-label="Choose a creative discipline">
+              <button type="button" class="workbench__tab is-active" role="tab" aria-selected="true" data-track="uiux">UI/UX &amp; Web</button>
+              <button type="button" class="workbench__tab" role="tab" aria-selected="false" data-track="brand">Brand</button>
+              <button type="button" class="workbench__tab" role="tab" aria-selected="false" data-track="video">Video &amp; Motion</button>
+              <button type="button" class="workbench__tab" role="tab" aria-selected="false" data-track="ai">AI Stack</button>
             </div>
-            <div class="skills-legend" role="group" aria-label="Highlight a discipline">
-              <button type="button" class="skills-legend__item">UI/UX</button>
-              <button type="button" class="skills-legend__item">Web</button>
-              <button type="button" class="skills-legend__item">Brand</button>
-              <button type="button" class="skills-legend__item">Prototype</button>
-              <button type="button" class="skills-legend__item">Motion</button>
-              <button type="button" class="skills-legend__item">Video</button>
+
+            <div class="workbench__meta">
+              <span class="workbench__track-name" id="wb-track-name">UI/UX &amp; Digital</span>
+              <span class="mono-label workbench__track-exp" id="wb-track-exp">04 Years &middot; Primary Core</span>
             </div>
-            <div class="skills-viz__readout" id="skills-readout" aria-live="polite">
-              <span class="mono-label" id="skills-readout-title">Click or hover a discipline</span>
-              <span class="skills-viz__readout-detail" id="skills-readout-detail">Inspect strength score &amp; tools used</span>
+
+            <div class="workbench__section">
+              <span class="mono-label workbench__label">Software &mdash; click any tool to inspect</span>
+              <div class="workbench__tools" id="wb-tools" role="group" aria-label="Tools in selected discipline"></div>
             </div>
-            <p class="skills-viz__caption mono-label">Relative strength &mdash; hover or click a chip</p>
+
+            <div class="workbench__section">
+              <span class="mono-label workbench__label">Deliverables &mdash; click to highlight tools used</span>
+              <div class="workbench__deliverables" id="wb-deliverables" role="group" aria-label="Deliverables in selected discipline"></div>
+            </div>
+
+            <div class="workbench__inspector" id="wb-inspector" aria-live="polite">
+              <span class="mono-label workbench__inspector-kicker" id="wb-inspector-title">Figma</span>
+              <p class="workbench__inspector-text" id="wb-inspector-detail">Component systems, responsive wireframes, and interactive click-through prototypes.</p>
+            </div>
+
+            <div class="workbench__foot">
+              <a href="#capabilities" class="mono-label workbench__jump">Full 20-tool breakdown &darr;</a>
+              <a href="archive.html" class="mono-label workbench__link" id="wb-portfolio-link">Explore applied work &rarr;</a>
+            </div>
           </div>
         </div>
       </div>
@@ -317,6 +332,6 @@
     </svg>
   </a>
 
-  <script src="script.js?v=20261219a"></script>
+  <script src="script.js?v=20261219i"></script>
 </body>
 </html>

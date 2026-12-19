@@ -1924,7 +1924,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
-     10. Footer — particle name (hover to scatter)
+     10. Footer — particle name (hover & touch/scratch to scatter)
      ========================================================================== */
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const footerName = document.getElementById('footer-name');
@@ -1934,16 +1934,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const fctx = footerCanvas.getContext('2d');
     const NAME = 'Faheem J';
     const REPEL_RADIUS = 82;
+    const isCoarseDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    const hintEl = footerName.querySelector('.footer-name__hint');
+    if (hintEl && isCoarseDevice) {
+      hintEl.textContent = 'Touch & scratch across the name';
+    }
 
     let parts = [];
     let fw = 0;
     let fh = 0;
     let fRaf = null;
     let hot = false;
+    let isTouchActive = false;
+    let lastTouchEnd = 0;
     let onScreen = false;
     let idleFrames = 0;
     let mx = -9999;
     let my = -9999;
+    let svx = 0;
+    let svy = 0;
 
     const buildNameParticles = () => {
       const rect = footerName.getBoundingClientRect();
@@ -1993,13 +2002,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const startNameLoop = () => {
-      if (fRaf === null && onScreen) fRaf = requestAnimationFrame(drawName);
+      if (fRaf === null && (onScreen || hot)) fRaf = requestAnimationFrame(drawName);
     };
 
     const drawName = () => {
       fctx.clearRect(0, 0, fw, fh);
       fctx.fillStyle = 'rgba(217, 195, 163, 0.94)';
       const dot = 1.7;
+      const activeRadius = isTouchActive ? Math.max(54, Math.min(84, Math.round(fw * 0.17))) : REPEL_RADIUS;
+      const activeR2 = activeRadius * activeRadius;
+      const activeStrength = isTouchActive ? 7.2 : 6;
       let moving = false;
 
       for (let i = 0; i < parts.length; i++) {
@@ -2009,11 +2021,12 @@ document.addEventListener('DOMContentLoaded', () => {
           const dx = p.x - mx;
           const dy = p.y - my;
           const d2 = dx * dx + dy * dy;
-          if (d2 < REPEL_RADIUS * REPEL_RADIUS && d2 > 0.01) {
+          if (d2 < activeR2 && d2 > 0.01) {
             const d = Math.sqrt(d2);
-            const force = (1 - d / REPEL_RADIUS) * 6;
-            p.vx += (dx / d) * force;
-            p.vy += (dy / d) * force;
+            const falloff = 1 - d / activeRadius;
+            const force = falloff * activeStrength;
+            p.vx += (dx / d) * force + svx * 0.14 * falloff;
+            p.vy += (dy / d) * force + svy * 0.14 * falloff;
           }
         }
 
@@ -2024,11 +2037,16 @@ document.addEventListener('DOMContentLoaded', () => {
         p.x += p.vx;
         p.y += p.vy;
 
-        if (Math.abs(p.x - p.hx) > 0.12 || Math.abs(p.vx) > 0.12) moving = true;
+        if (Math.abs(p.x - p.hx) > 0.12 || Math.abs(p.vx) > 0.12 || Math.abs(p.y - p.hy) > 0.12 || Math.abs(p.vy) > 0.12) {
+          moving = true;
+        }
         fctx.fillRect(p.x, p.y, dot, dot);
       }
 
-      // Stop the loop once everything has settled and the cursor is away
+      svx *= 0.7;
+      svy *= 0.7;
+
+      // Stop the loop once everything has settled and the pointer/touch is away
       if (!hot && !moving) {
         idleFrames++;
         if (idleFrames > 24) {
@@ -2054,24 +2072,82 @@ document.addEventListener('DOMContentLoaded', () => {
       bootFooterName();
     }
 
-    footerName.addEventListener('mousemove', (e) => {
+    const updatePoint = (clientX, clientY, fromTouch) => {
       const rect = footerCanvas.getBoundingClientRect();
-      mx = e.clientX - rect.left;
-      my = e.clientY - rect.top;
+      const nx = clientX - rect.left;
+      const ny = clientY - rect.top;
+      if (hot && mx > -9000) {
+        svx = Math.max(-28, Math.min(28, nx - mx));
+        svy = Math.max(-28, Math.min(28, ny - my));
+      } else {
+        svx = 0;
+        svy = 0;
+      }
+      mx = nx;
+      my = ny;
+      isTouchActive = Boolean(fromTouch);
       if (!hot) {
         hot = true;
         footerName.classList.add('is-hot');
-        idleFrames = 0;
-        startNameLoop();
       }
-    });
+      idleFrames = 0;
+      onScreen = true;
+      startNameLoop();
+    };
 
-    footerName.addEventListener('mouseleave', () => {
+    const endInteraction = (fromTouch) => {
+      if (fromTouch) lastTouchEnd = Date.now();
       hot = false;
+      isTouchActive = false;
+      svx = 0;
+      svy = 0;
       footerName.classList.remove('is-hot');
       idleFrames = 0;
       startNameLoop();
+    };
+
+    footerName.addEventListener('mousemove', (e) => {
+      if (isTouchActive || Date.now() - lastTouchEnd < 650) return;
+      updatePoint(e.clientX, e.clientY, false);
     });
+
+    footerName.addEventListener('mouseleave', () => {
+      if (isTouchActive) return;
+      endInteraction(false);
+    });
+
+    footerName.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!e.touches || !e.touches.length) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        updatePoint(t.clientX, t.clientY, true);
+      },
+      { passive: false }
+    );
+
+    footerName.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!e.touches || !e.touches.length) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        updatePoint(t.clientX, t.clientY, true);
+      },
+      { passive: false }
+    );
+
+    footerName.addEventListener('touchend', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        const t = e.touches[0];
+        updatePoint(t.clientX, t.clientY, true);
+      } else {
+        endInteraction(true);
+      }
+    });
+
+    footerName.addEventListener('touchcancel', () => endInteraction(true));
 
     if ('IntersectionObserver' in window) {
       const nameObserver = new IntersectionObserver(
@@ -2612,180 +2688,216 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
-     12. Skills page — interactive radar chart
+     12. Skills page — Interactive Stack & Deliverable Workbench
      ========================================================================== */
-  const skillsCanvas = document.getElementById('skills-canvas');
-  const skillLegendItems = document.querySelectorAll('.skills-legend__item');
+  const skillsWorkbench = document.getElementById('skills-workbench');
 
-  if (skillsCanvas) {
-    const sctx = skillsCanvas.getContext('2d');
-    const AXES = [
-      { label: 'UI/UX', value: 0.95, detail: '95% — Wireframes, flows & conversion UI (Figma)' },
-      { label: 'Web', value: 0.9, detail: '90% — Responsive landing pages & web systems' },
-      { label: 'Brand', value: 0.88, detail: '88% — Original logos & visual identity (Illustrator)' },
-      { label: 'Prototype', value: 0.92, detail: '92% — Interactive Figma prototypes & micro-states' },
-      { label: 'Motion', value: 0.82, detail: '82% — Kinetic typography & campaign motion (After Effects)' },
-      { label: 'Video', value: 0.8, detail: '80% — Rhythmic campaign edits (DaVinci & Premiere)' }
-    ];
-    const skillsReadoutTitle = document.getElementById('skills-readout-title');
-    const skillsReadoutDetail = document.getElementById('skills-readout-detail');
-    let lockedAxis = -1;
-
-    let sw = 0;
-    let sh = 0;
-    let reveal = 0;
-    let activeAxis = -1;
-    let skillsRaf = null;
-    let skillsOnScreen = false;
-
-    const sizeSkillsCanvas = () => {
-      const rect = skillsCanvas.getBoundingClientRect();
-      sw = Math.max(1, Math.round(rect.width));
-      sh = Math.max(1, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      skillsCanvas.width = Math.round(sw * dpr);
-      skillsCanvas.height = Math.round(sh * dpr);
-      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const drawSkills = () => {
-      sctx.clearRect(0, 0, sw, sh);
-      const cx = sw / 2;
-      const cy = sh / 2;
-      const radius = Math.min(sw, sh) / 2 - 56;
-      const n = AXES.length;
-      const angleAt = (i) => (Math.PI * 2 * i) / n - Math.PI / 2;
-      const pointAt = (i, k) => {
-        const a = angleAt(i);
-        return [cx + Math.cos(a) * radius * k, cy + Math.sin(a) * radius * k];
-      };
-
-      // rings
-      sctx.lineWidth = 1;
-      for (let ring = 1; ring <= 4; ring++) {
-        const k = ring / 4;
-        sctx.strokeStyle = ring === 4 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.07)';
-        sctx.beginPath();
-        for (let i = 0; i < n; i++) {
-          const [x, y] = pointAt(i, k);
-          i === 0 ? sctx.moveTo(x, y) : sctx.lineTo(x, y);
-        }
-        sctx.closePath();
-        sctx.stroke();
-      }
-
-      // axes
-      for (let i = 0; i < n; i++) {
-        const [x, y] = pointAt(i, 1);
-        sctx.strokeStyle = i === activeAxis ? 'rgba(217,195,163,0.55)' : 'rgba(255,255,255,0.09)';
-        sctx.beginPath();
-        sctx.moveTo(cx, cy);
-        sctx.lineTo(x, y);
-        sctx.stroke();
-      }
-
-      // data polygon
-      sctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        const boost = i === activeAxis ? 0.09 : 0;
-        const [x, y] = pointAt(i, Math.min(1, (AXES[i].value + boost) * reveal));
-        i === 0 ? sctx.moveTo(x, y) : sctx.lineTo(x, y);
-      }
-      sctx.closePath();
-      sctx.fillStyle = 'rgba(217,195,163,0.16)';
-      sctx.fill();
-      sctx.strokeStyle = 'rgba(217,195,163,0.9)';
-      sctx.lineWidth = 1.5;
-      sctx.stroke();
-
-      // vertices + labels
-      sctx.font = '600 10px "Space Mono", monospace';
-      sctx.textAlign = 'center';
-      sctx.textBaseline = 'middle';
-      for (let i = 0; i < n; i++) {
-        const isActive = i === activeAxis;
-        const [x, y] = pointAt(i, Math.min(1, (AXES[i].value + (isActive ? 0.09 : 0)) * reveal));
-
-        sctx.beginPath();
-        sctx.arc(x, y, isActive ? 5 : 3.2, 0, Math.PI * 2);
-        sctx.fillStyle = isActive ? '#d9c3a3' : 'rgba(244,244,240,0.9)';
-        sctx.fill();
-
-        const [lx, ly] = pointAt(i, 1.15);
-        sctx.fillStyle = isActive ? '#d9c3a3' : 'rgba(142,142,147,0.95)';
-        sctx.fillText(AXES[i].label.toUpperCase(), lx, ly);
+  if (skillsWorkbench) {
+    const TRACKS = {
+      uiux: {
+        name: 'UI/UX & Digital',
+        exp: '04 Years · Primary Core',
+        linkText: 'Explore UI/UX work →',
+        linkHref: 'archive.html',
+        tools: [
+          { id: 'figma', name: 'Figma', logo: 'figma.svg', role: 'Component systems, responsive wireframes, and interactive click-through prototypes.' },
+          { id: 'framer', name: 'Framer', logo: 'framer.svg', role: 'High-polish marketing sites, scroll choreography, and rapid interactive web builds.' },
+          { id: 'webflow', name: 'Webflow', logo: 'webflow.svg', role: 'Production responsive layouts, CMS structures, and clean client handoffs.' },
+          { id: 'spline', name: 'Spline', logo: 'spline.png', role: 'Interactive 3D accents and spatial hero visuals for modern web pages.' }
+        ],
+        deliverables: [
+          { title: 'UI/UX & Website Design', tools: ['figma', 'framer', 'webflow'], note: 'Structured from Figma hierarchy into live Framer or Webflow pages.' },
+          { title: 'Landing Page Design', tools: ['figma', 'framer', 'spline'], note: 'Focused hero storytelling with Spline depth and clear conversion cues.' },
+          { title: 'Wireframing & Interactive Prototyping', tools: ['figma', 'framer'], note: 'Clickable user flows validated early before full production build.' },
+          { title: 'Conversion-Oriented Layouts', tools: ['figma', 'webflow'], note: 'Calm visual pacing, scannable sections, and high-intent booking CTAs.' }
+        ]
+      },
+      brand: {
+        name: 'Graphic, Brand & Visual',
+        exp: '04 Years · Identity & Campaigns',
+        linkText: 'Explore Brand & PDFs →',
+        linkHref: 'archive.html',
+        tools: [
+          { id: 'illustrator', name: 'Illustrator', logo: 'illustrator.svg', role: 'Original vector logos, brand marks, and scalable geometric identity grids.' },
+          { id: 'photoshop', name: 'Photoshop', logo: 'photoshop.svg', role: 'Campaign key visuals, retouching, mockups, and social creative compositing.' },
+          { id: 'indesign', name: 'InDesign', logo: 'adobeindesign.svg', role: 'Multi-page brand profile decks, editorial spreads, and print-ready PDFs.' },
+          { id: 'canva', name: 'Canva', logo: 'canva.png', role: 'Fast campaign templates and shareable social kits ready for client teams.' }
+        ],
+        deliverables: [
+          { title: 'Logo Design & Brand Identity', tools: ['illustrator', 'photoshop'], note: 'Precision vector marks paired with real-world brand mockups.' },
+          { title: 'Social Media & Marketing Creatives', tools: ['photoshop', 'canva', 'illustrator'], note: 'Scroll-stopping feed creatives built for consistent brand recall.' },
+          { title: 'Brand Profile Decks & PDFs', tools: ['indesign', 'illustrator'], note: 'Editorial company profiles structured like Explorex and Markhor.' },
+          { title: 'Event Branding & Posters', tools: ['illustrator', 'photoshop'], note: 'Bold typographic compositions engineered for screens and print.' }
+        ]
+      },
+      video: {
+        name: 'Video & Motion',
+        exp: '03y Editing · 02y Motion',
+        linkText: 'Watch Video Reels →',
+        linkHref: 'archive.html',
+        tools: [
+          { id: 'premiere', name: 'Premiere Pro', logo: 'premiere.svg', role: 'Narrative pacing, rhythmic timeline cuts, sound sync, and campaign assembly.' },
+          { id: 'davinci', name: 'DaVinci Resolve', logo: 'davinci.svg', role: 'Color grading, tonal consistency, and polished finishing across edits.' },
+          { id: 'aftereffects', name: 'After Effects', logo: 'aftereffects.svg', role: 'Kinetic typography, UI motion reveals, and custom brand stings.' },
+          { id: 'capcut', name: 'CapCut', logo: 'capcut.svg', cls: 'tool-chip__logo--invert', role: 'Fast-turnaround short-form pacing, captions, and social hook iterations.' }
+        ],
+        deliverables: [
+          { title: 'Video Editing & Visual Pacing', tools: ['premiere', 'davinci', 'capcut'], note: 'Tight story rhythm cut on beat and graded for visual consistency.' },
+          { title: 'Motion Graphics & Logo Reveals', tools: ['aftereffects'], note: 'Custom animated brand reveals and kinetic type built in After Effects.' },
+          { title: 'Promotional & AI Commercials', tools: ['premiere', 'aftereffects', 'davinci'], note: 'High-retention commercial spots blending motion graphics and color.' },
+          { title: 'Social Media Reels', tools: ['capcut', 'premiere', 'aftereffects'], note: 'Vertical hooks structured to hold attention in the first three seconds.' }
+        ]
+      },
+      ai: {
+        name: 'AI & Vibe Coding',
+        exp: '20-Tool Production Stack',
+        linkText: 'Try AI Clone →',
+        linkHref: 'clone.html',
+        tools: [
+          { id: 'cursor', name: 'Cursor', logo: 'cursor.svg', cls: 'tool-chip__logo--invert', role: 'AI-native code editor for shipping interactive web portfolios and custom UIs.' },
+          { id: 'claude', name: 'Claude', logo: 'claude.svg', role: 'Architecture reasoning, copy refinement, and clean front-end iteration.' },
+          { id: 'gemini', name: 'Gemini', logo: 'gemini.svg', role: 'Multimodal reasoning, voice synthesis, and live AI portfolio guides.' },
+          { id: 'chatgpt', name: 'ChatGPT', logo: 'chatgpt.svg', cls: 'tool-chip__logo--invert', role: 'Rapid ideation, content structuring, and automation scripting.' },
+          { id: 'higgsfield', name: 'Higgsfield', logo: 'higgsfield.png', role: 'AI-assisted commercial video scenes and kinetic visual exploration.' },
+          { id: 'opencode', name: 'OpenCode', logo: 'opencode.svg', cls: 'tool-chip__logo--round', role: 'Terminal coding workflows and fast multi-file prototyping.' },
+          { id: 'freebuff', name: 'Freebuff', logo: 'freebuff.png', cls: 'tool-chip__logo--round', role: 'Rapid iterative coding assistance during hands-on web builds.' },
+          { id: 'antigravity', name: 'Antigravity', logo: 'antigravity.svg', role: 'Agentic full-stack building and visual layout exploration.' }
+        ],
+        deliverables: [
+          { title: 'Interactive Web Prototypes', tools: ['cursor', 'claude', 'antigravity'], note: 'Turning static Figma directions into live, cursor-reactive web builds.' },
+          { title: 'AI Commercial & Visual Experiments', tools: ['higgsfield', 'gemini', 'chatgpt'], note: 'Exploring AI-assisted video scenes and rapid campaign concepts.' },
+          { title: 'Portfolio & Custom AI Guides', tools: ['gemini', 'cursor', 'opencode', 'freebuff'], note: 'Powering live interactive experiences like Faheem’s voice clone.' }
+        ]
       }
     };
 
-    const animateSkills = () => {
-      skillsRaf = requestAnimationFrame(animateSkills);
-      if (reveal < 1) reveal = Math.min(1, reveal + 0.025);
-      drawSkills();
-      if (reveal >= 1 && activeAxis === -1) {
-        cancelAnimationFrame(skillsRaf);
-        skillsRaf = null;
-      }
-    };
+    const tabButtons = skillsWorkbench.querySelectorAll('.workbench__tab');
+    const trackNameEl = document.getElementById('wb-track-name');
+    const trackExpEl = document.getElementById('wb-track-exp');
+    const toolsWrap = document.getElementById('wb-tools');
+    const delivWrap = document.getElementById('wb-deliverables');
+    const inspectorTitleEl = document.getElementById('wb-inspector-title');
+    const inspectorDetailEl = document.getElementById('wb-inspector-detail');
+    const portfolioLinkEl = document.getElementById('wb-portfolio-link');
 
-    const startSkills = () => {
-      if (skillsRaf === null) skillsRaf = requestAnimationFrame(animateSkills);
-    };
+    let currentTrack = 'uiux';
+    let selectedToolId = 'figma';
+    let selectedDelivIdx = -1;
 
-    const setActiveAxis = (index) => {
-      activeAxis = index;
-      skillLegendItems.forEach((item, i) => item.classList.toggle('is-active', i === index));
-      if (skillsReadoutTitle && skillsReadoutDetail) {
-        if (index >= 0 && AXES[index]) {
-          skillsReadoutTitle.textContent = AXES[index].label;
-          skillsReadoutDetail.textContent = AXES[index].detail;
-        } else {
-          skillsReadoutTitle.textContent = 'Click or hover a discipline';
-          skillsReadoutDetail.textContent = 'Inspect strength score & tools used';
-        }
-      }
-      startSkills();
-    };
+    const renderWorkbench = () => {
+      const track = TRACKS[currentTrack];
+      if (!track || !toolsWrap || !delivWrap) return;
 
-    sizeSkillsCanvas();
-    if (prefersReducedMotion) {
-      reveal = 1;
-      drawSkills();
-    } else {
-      startSkills();
-    }
-
-    skillLegendItems.forEach((item, i) => {
-      item.addEventListener('mouseenter', () => setActiveAxis(i));
-      item.addEventListener('focus', () => setActiveAxis(i));
-      item.addEventListener('click', () => {
-        lockedAxis = lockedAxis === i ? -1 : i;
-        setActiveAxis(lockedAxis);
+      tabButtons.forEach((btn) => {
+        const isActive = btn.getAttribute('data-track') === currentTrack;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
       });
-      item.addEventListener('mouseleave', () => setActiveAxis(lockedAxis));
-      item.addEventListener('blur', () => setActiveAxis(lockedAxis));
+
+      if (trackNameEl) trackNameEl.textContent = track.name;
+      if (trackExpEl) trackExpEl.textContent = track.exp;
+      if (portfolioLinkEl) {
+        portfolioLinkEl.textContent = track.linkText;
+        portfolioLinkEl.href = track.linkHref;
+      }
+
+      const activeDeliv = selectedDelivIdx >= 0 ? track.deliverables[selectedDelivIdx] : null;
+      const activeTool = selectedToolId ? track.tools.find((t) => t.id === selectedToolId) : null;
+
+      toolsWrap.innerHTML = '';
+      track.tools.forEach((tool) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'workbench__tool';
+
+        const isToolSelected = activeTool && activeTool.id === tool.id;
+        const isToolHighlighted = activeDeliv && activeDeliv.tools.includes(tool.id);
+        const isDimmed = (activeDeliv && !isToolHighlighted) || (activeTool && !isToolSelected);
+
+        if (isToolSelected) btn.classList.add('is-selected');
+        else if (isToolHighlighted) btn.classList.add('is-highlighted');
+        else if (isDimmed) btn.classList.add('is-dimmed');
+
+        btn.setAttribute('aria-pressed', isToolSelected ? 'true' : 'false');
+
+        const img = document.createElement('img');
+        img.src = `assets/logos/${tool.logo}`;
+        img.alt = '';
+        img.width = 16;
+        img.height = 16;
+        img.className = `tool-chip__logo${tool.cls ? ` ${tool.cls}` : ''}`;
+
+        btn.appendChild(img);
+        btn.appendChild(document.createTextNode(tool.name));
+        btn.addEventListener('click', () => {
+          selectedDelivIdx = -1;
+          selectedToolId = selectedToolId === tool.id ? null : tool.id;
+          renderWorkbench();
+        });
+        toolsWrap.appendChild(btn);
+      });
+
+      delivWrap.innerHTML = '';
+      track.deliverables.forEach((deliv, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'workbench__deliv';
+
+        const isDelivSelected = selectedDelivIdx === idx;
+        const isDelivHighlighted = activeTool && deliv.tools.includes(activeTool.id);
+
+        if (isDelivSelected) btn.classList.add('is-selected');
+        else if (isDelivHighlighted) btn.classList.add('is-highlighted');
+
+        btn.setAttribute('aria-pressed', isDelivSelected ? 'true' : 'false');
+
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = deliv.title;
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'mono-label workbench__deliv-count';
+        countSpan.textContent = `${deliv.tools.length} ${deliv.tools.length === 1 ? 'tool' : 'tools'}`;
+
+        btn.appendChild(titleSpan);
+        btn.appendChild(countSpan);
+        btn.addEventListener('click', () => {
+          selectedToolId = null;
+          selectedDelivIdx = selectedDelivIdx === idx ? -1 : idx;
+          renderWorkbench();
+        });
+        delivWrap.appendChild(btn);
+      });
+
+      if (inspectorTitleEl && inspectorDetailEl) {
+        if (activeTool) {
+          inspectorTitleEl.textContent = `${activeTool.name} · Tool Role`;
+          inspectorDetailEl.textContent = activeTool.role;
+        } else if (activeDeliv) {
+          const names = activeDeliv.tools
+            .map((id) => track.tools.find((t) => t.id === id)?.name)
+            .filter(Boolean)
+            .join(' + ');
+          inspectorTitleEl.textContent = `${activeDeliv.title} · ${names}`;
+          inspectorDetailEl.textContent = activeDeliv.note;
+        } else {
+          inspectorTitleEl.textContent = `${track.name} · Ready`;
+          inspectorDetailEl.textContent = 'Select any software or deliverable above to inspect how it fits into Faheem’s workflow.';
+        }
+      }
+    };
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTrack = btn.getAttribute('data-track');
+        if (!nextTrack || !TRACKS[nextTrack] || nextTrack === currentTrack) return;
+        currentTrack = nextTrack;
+        selectedDelivIdx = -1;
+        selectedToolId = TRACKS[nextTrack].tools[0]?.id || null;
+        renderWorkbench();
+      });
     });
 
-    if ('IntersectionObserver' in window) {
-      const skillsObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            skillsOnScreen = entry.isIntersecting;
-            if (skillsOnScreen) startSkills();
-          });
-        },
-        { rootMargin: '80px' }
-      );
-      skillsObserver.observe(skillsCanvas);
-    }
-
-    let skillsResizeTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(skillsResizeTimer);
-      skillsResizeTimer = setTimeout(() => {
-        sizeSkillsCanvas();
-        drawSkills();
-      }, 160);
-    });
+    renderWorkbench();
   }
 
   /* ==========================================================================
