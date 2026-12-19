@@ -22,7 +22,7 @@
       }
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261218p" />
+  <link rel="stylesheet" href="styles.css?v=20261219e" />
 </head>
 <body class="clone-page">
   <!-- Custom Cursor (Desktop Only) -->
@@ -37,10 +37,6 @@
         <a href="index.html" class="brand" aria-label="Faheem J Home">
           <img class="brand__mark" src="assets/img/logo.png" alt="" width="30" height="30" />
           <span class="brand__name">Faheem J</span>
-        </a>
-        <a href="clone.html" class="nav-clone-btn" id="nav-clone-btn" aria-label="My Clone — Interactive AI Guide" aria-current="page" title="My Clone">
-          <canvas class="nav-clone-btn__canvas" id="nav-clone-canvas" width="96" height="96" aria-hidden="true"></canvas>
-          <span class="nav-clone-btn__tip mono-label" aria-hidden="true">My Clone</span>
         </a>
       </div>
 
@@ -117,8 +113,22 @@
             A portfolio that <em class="serif-italic">talks back.</em>
           </h1>
           <p class="clone-head__lead">
-            Ask my clone about my UI/UX case studies, brand work, video edits, tools, or how we can work together. As it answers, it pulls up the matching work right beside it.
+            I&rsquo;m Faheem J&rsquo;s interactive AI clone &mdash; built to introduce his background and guide you through his UI/UX case studies, brand work, video edits, tools, and availability in real time.
           </p>
+          <dl class="clone-who" aria-label="About this AI clone">
+            <div class="clone-who__item">
+              <dt class="mono-label">Identity</dt>
+              <dd>AI twin of Faheem J &middot; Creative Designer based in India</dd>
+            </div>
+            <div class="clone-who__item">
+              <dt class="mono-label">Grounded In</dt>
+              <dd>4y UI/UX &amp; Branding &middot; 3y Video Editing &middot; 2y Motion Graphics</dd>
+            </div>
+            <div class="clone-who__item">
+              <dt class="mono-label">How It Works</dt>
+              <dd>Answers in Faheem&rsquo;s voice and pulls matching work onto the stage</dd>
+            </div>
+          </dl>
         </div>
 
         <!-- Main Split: Left Liquid Ferrofluid Clone + Chat / Right Live Stage Guide -->
@@ -128,7 +138,7 @@
             <div class="clone-orb-panel">
               <div class="clone-badge" aria-hidden="true">
                 <span class="clone-badge__dot"></span>
-                <span class="mono-label">Faheem&rsquo;s clone &middot; Not me</span>
+                <span class="mono-label">My Clone &middot; Not Me</span>
               </div>
 
               <button type="button" class="clone-voice-btn" id="clone-voice-toggle" aria-pressed="true" title="Toggle voice replies">
@@ -204,11 +214,13 @@
             </div>
 
             <div class="clone-stage__media" id="stage-media">
-              <img src="assets/uiux-healthcare.jpg" alt="Healthcare Website & Landing Page design preview" id="stage-img" />
-              <video id="stage-video" class="clone-stage__video" controls muted loop playsinline preload="metadata" hidden></video>
-              <div class="clone-stage__custom" id="stage-custom" hidden></div>
+              <div class="clone-stage__viewport" id="stage-viewport">
+                <img src="assets/uiux-healthcare.jpg" alt="Healthcare Website & Landing Page design preview" id="stage-img" />
+                <video id="stage-video" class="clone-stage__video" controls muted loop playsinline preload="metadata" hidden></video>
+                <div class="clone-stage__custom" id="stage-custom" hidden></div>
+              </div>
               <div class="clone-stage__status mono-label" id="stage-status" hidden>Loading preview&hellip;</div>
-              <button type="button" class="clone-stage__zoom mono-label" id="stage-zoom" aria-pressed="false" title="Toggle full-page view">Full View</button>
+              <button type="button" class="clone-stage__zoom mono-label" id="stage-zoom" aria-pressed="false" title="Toggle full frame and fit frame view">Full Frame</button>
             </div>
 
             <div class="clone-stage__body">
@@ -316,7 +328,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261218p"></script>
-  <script src="clone.js?v=20261218r"></script>
+  <script src="script.js?v=20261219a"></script>
+  <script src="clone.js?v=20261219g"></script>
 </body>
 </html>

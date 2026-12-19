@@ -22,7 +22,7 @@
       }
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261218p" />
+  <link rel="stylesheet" href="styles.css?v=20261219e" />
 </head>
 <body>
   <!-- Custom Cursor (Desktop Only) -->
@@ -40,10 +40,6 @@
         <a href="index.html" class="brand" aria-label="Faheem J Home">
           <img class="brand__mark" src="assets/img/logo.png" alt="" width="30" height="30" />
           <span class="brand__name">Faheem J</span>
-        </a>
-        <a href="clone.html" class="nav-clone-btn" id="nav-clone-btn" aria-label="My Clone — Interactive AI Guide" title="My Clone">
-          <canvas class="nav-clone-btn__canvas" id="nav-clone-canvas" width="96" height="96" aria-hidden="true"></canvas>
-          <span class="nav-clone-btn__tip mono-label" aria-hidden="true">My Clone</span>
         </a>
       </div>
 
@@ -474,6 +470,17 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261218p"></script>
+  <!-- Floating Bottom-Right My Clone Launcher -->
+  <a href="clone.html" class="clone-launcher" id="nav-clone-btn" aria-label="Ask My Clone — Interactive AI Portfolio Guide">
+    <span class="clone-launcher__orb" aria-hidden="true">
+      <canvas class="clone-launcher__canvas" id="nav-clone-canvas" width="96" height="96"></canvas>
+    </span>
+    <span class="clone-launcher__label">Ask My Clone</span>
+    <svg class="clone-launcher__arrow" width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M2.5 7H11.5M11.5 7L7.5 3M11.5 7L7.5 11" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+
+  <script src="script.js?v=20261219a"></script>
 </body>
 </html>

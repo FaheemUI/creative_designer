@@ -3744,7 +3744,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let curPulse = 0.0;
 
     window.addEventListener('pointermove', (e) => {
-      const r = navOrbBtn.getBoundingClientRect();
+      const r = navOrbCanvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;

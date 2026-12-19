@@ -23,6 +23,7 @@
   const stagePrev = document.getElementById('stage-prev');
   const stageNext = document.getElementById('stage-next');
   const stageMedia = document.getElementById('stage-media');
+  const stageViewport = document.getElementById('stage-viewport');
   const stageImg = document.getElementById('stage-img');
   const stageVideo = document.getElementById('stage-video');
   const stageCustom = document.getElementById('stage-custom');
@@ -255,47 +256,83 @@
   const setStageZoom = (zoomed) => {
     if (!stageMedia || !stageZoom) return;
     stageMedia.classList.toggle('is-zoomed', zoomed);
+    if (stageViewport) stageViewport.scrollTop = 0;
     stageMedia.scrollTop = 0;
     stageZoom.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
-    stageZoom.textContent = zoomed ? 'Fit Frame' : 'Full View';
+    stageZoom.textContent = zoomed ? 'Fit Frame' : 'Full Frame';
   };
 
   const renderCustomStage = (mode) => {
     stageCustom.innerHTML = '';
     if (mode === 'skills') {
-      const logos = [
-        ['figma.svg', 'Figma'],
-        ['photoshop.svg', 'Photoshop'],
-        ['illustrator.svg', 'Illustrator'],
-        ['canva.png', 'Canva'],
-        ['framer.svg', 'Framer'],
-        ['webflow.svg', 'Webflow'],
-        ['premiere.svg', 'Premiere'],
-        ['davinci.svg', 'DaVinci'],
-        ['aftereffects.svg', 'After Effects'],
-        ['capcut.svg', 'CapCut', 'tool-chip__logo--invert'],
-        ['claude.svg', 'Claude'],
-        ['gemini.svg', 'Gemini'],
-        ['cursor.svg', 'Cursor', 'tool-chip__logo--invert'],
-        ['opencode.svg', 'OpenCode', 'tool-chip__logo--round'],
-        ['freebuff.png', 'Freebuff', 'tool-chip__logo--round']
+      const groups = [
+        {
+          label: 'Design & Web',
+          items: [
+            ['figma.svg', 'Figma'],
+            ['photoshop.svg', 'Photoshop'],
+            ['illustrator.svg', 'Illustrator'],
+            ['adobeindesign.svg', 'InDesign'],
+            ['canva.png', 'Canva'],
+            ['framer.svg', 'Framer'],
+            ['webflow.svg', 'Webflow'],
+            ['spline.png', 'Spline']
+          ]
+        },
+        {
+          label: 'Video & Motion',
+          items: [
+            ['premiere.svg', 'Premiere Pro'],
+            ['davinci.svg', 'DaVinci Resolve'],
+            ['aftereffects.svg', 'After Effects'],
+            ['capcut.svg', 'CapCut', 'tool-chip__logo--invert']
+          ]
+        },
+        {
+          label: 'AI & Vibe Coding',
+          items: [
+            ['chatgpt.svg', 'ChatGPT', 'tool-chip__logo--invert'],
+            ['claude.svg', 'Claude'],
+            ['gemini.svg', 'Gemini'],
+            ['higgsfield.png', 'Higgsfield'],
+            ['cursor.svg', 'Cursor', 'tool-chip__logo--invert'],
+            ['opencode.svg', 'OpenCode', 'tool-chip__logo--round'],
+            ['freebuff.png', 'Freebuff', 'tool-chip__logo--round'],
+            ['antigravity.svg', 'Antigravity']
+          ]
+        }
       ];
-      const grid = document.createElement('div');
-      grid.className = 'stage-tool-grid';
-      logos.forEach(([file, label, cls]) => {
-        const chip = document.createElement('span');
-        chip.className = 'tool-chip';
-        const img = document.createElement('img');
-        img.src = `assets/logos/${file}`;
-        img.alt = '';
-        img.width = 16;
-        img.height = 16;
-        img.className = `tool-chip__logo${cls ? ` ${cls}` : ''}`;
-        chip.appendChild(img);
-        chip.appendChild(document.createTextNode(label));
-        grid.appendChild(chip);
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'stage-tool-groups';
+      groups.forEach((group) => {
+        const section = document.createElement('div');
+        section.className = 'stage-tool-group';
+
+        const heading = document.createElement('span');
+        heading.className = 'mono-label stage-tool-group__label';
+        heading.textContent = group.label;
+        section.appendChild(heading);
+
+        const grid = document.createElement('div');
+        grid.className = 'stage-tool-grid';
+        group.items.forEach(([file, label, cls]) => {
+          const chip = document.createElement('span');
+          chip.className = 'tool-chip';
+          const img = document.createElement('img');
+          img.src = `assets/logos/${file}`;
+          img.alt = '';
+          img.width = 15;
+          img.height = 15;
+          img.className = `tool-chip__logo${cls ? ` ${cls}` : ''}`;
+          chip.appendChild(img);
+          chip.appendChild(document.createTextNode(label));
+          grid.appendChild(chip);
+        });
+        section.appendChild(grid);
+        wrapper.appendChild(section);
       });
-      stageCustom.appendChild(grid);
+      stageCustom.appendChild(wrapper);
     } else if (mode === 'about') {
       const wrap = document.createElement('div');
       wrap.className = 'stage-exp-grid';
@@ -380,7 +417,8 @@
     stageImg.hidden = true;
     stageVideo.hidden = true;
     stageCustom.hidden = true;
-    if (stageZoom) stageZoom.hidden = item.type !== 'image';
+    const canZoom = item.type === 'image' || item.type === 'video' || item.customMode === 'skills';
+    if (stageZoom) stageZoom.hidden = !canZoom;
 
     if (item.type !== 'video') {
       try {
@@ -1082,8 +1120,22 @@
           submitQuestion(transcript.trim());
         }
       };
-      recognition.onerror = () => {
-        setNote("Mic's blocked or unavailable. Type instead.");
+      recognition.onerror = (event) => {
+        const err = event && event.error;
+        if (err === 'aborted') return;
+        if (err === 'no-speech') {
+          setNote("Didn't catch any speech — click the mic and speak again.");
+          return;
+        }
+        if (err === 'audio-capture') {
+          setNote("No microphone detected — check your input device or type instead.");
+          return;
+        }
+        if (err === 'network') {
+          setNote("Voice input needs Chrome/Edge's speech service (blocked or offline here) — type instead.");
+          return;
+        }
+        setNote("Microphone access is blocked — allow Microphone in browser site settings (or open in a full tab), or type instead.");
       };
       recognition.onend = () => {
         listening = false;
