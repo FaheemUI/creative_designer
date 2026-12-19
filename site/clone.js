@@ -1252,15 +1252,21 @@
   const trackCloneTurn = (prompt, stageId, source) => {
     const isFirstMessage = cloneMessageCount === 0;
     cloneMessageCount += 1;
-    if (window.FJTelemetry && typeof window.FJTelemetry.recordCloneMessage === 'function') {
-      window.FJTelemetry.recordCloneMessage({
-        sessionId: cloneSessionId,
-        prompt,
-        stageId: stageId || activeStageId || '',
-        source,
-        isFirstMessage
-      }).catch(() => {});
-    }
+    const payload = {
+      sessionId: cloneSessionId,
+      prompt,
+      stageId: stageId || activeStageId || '',
+      source,
+      isFirstMessage
+    };
+    const send = (attemptsLeft) => {
+      if (window.FJTelemetry && typeof window.FJTelemetry.recordCloneMessage === 'function') {
+        window.FJTelemetry.recordCloneMessage(payload).catch(() => {});
+      } else if (attemptsLeft > 0) {
+        setTimeout(() => send(attemptsLeft - 1), 250);
+      }
+    };
+    send(40);
   };
 
   const submitQuestion = async (rawText) => {

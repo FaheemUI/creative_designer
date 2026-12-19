@@ -15,7 +15,7 @@ import {
   fetchOverviewStats,
   handleFirestoreError,
   OperationType
-} from './firebase-telemetry.js?v=20261219o';
+} from './firebase-telemetry.js?v=20261219p';
 
 const OWNER_EMAIL = 'faheemui635@gmail.com';
 

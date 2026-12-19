@@ -14,6 +14,7 @@ import {
   where,
   limit,
   runTransaction,
+  increment,
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
@@ -203,6 +204,9 @@ export async function recordCreativeLike({ projectId, fileIndex, label, delta })
   }
 }
 
+// Track per-session create state & serialize writes so visitors never need `get` on /cloneChats
+const cloneSessionStates = new Map();
+
 export async function recordCloneMessage({ sessionId, prompt, stageId, source, isFirstMessage }) {
   const safeSessionId = sanitizeId(sessionId, '', 80);
   if (safeSessionId.length < 8) return;
@@ -215,68 +219,83 @@ export async function recordCloneMessage({ sessionId, prompt, stageId, source, i
   const deviceType =
     typeof window !== 'undefined' && window.innerWidth <= 768 ? 'mobile' : 'desktop';
 
-  const { db } = await initFirebase();
-  const chatRef = doc(db, 'cloneChats', safeSessionId);
-  const statsRef = doc(db, 'stats', 'overview');
+  let state = cloneSessionStates.get(safeSessionId);
+  if (!state) {
+    state = { created: false, sent: 0, queue: Promise.resolve() };
+    cloneSessionStates.set(safeSessionId, state);
+  }
 
-  try {
-    await runTransaction(db, async (tx) => {
-      const [chatSnap, statsSnap] = await Promise.all([tx.get(chatRef), tx.get(statsRef)]);
-      const startedNow = !chatSnap.exists();
+  const runWrite = async () => {
+    const { db } = await initFirebase();
+    const chatRef = doc(db, 'cloneChats', safeSessionId);
+    const statsRef = doc(db, 'stats', 'overview');
+    const createNow = !state.created;
 
-      if (startedNow) {
-        tx.set(chatRef, {
-          sessionId: safeSessionId,
-          messageCount: 1,
-          firstPrompt: cleanPrompt,
-          lastPrompt: cleanPrompt,
-          lastStageId: cleanStageId,
-          deviceType,
-          source: safeSource,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-      } else {
-        const curMsgs = Math.max(1, Math.floor(Number(chatSnap.data().messageCount) || 1));
-        if (curMsgs < 200) {
+    try {
+      await runTransaction(db, async (tx) => {
+        // Only read stats/overview (publicly readable). Never tx.get(chatRef),
+        // because /cloneChats is write-only for visitors and admin-read only.
+        const statsSnap = await tx.get(statsRef);
+
+        if (createNow) {
+          tx.set(chatRef, {
+            sessionId: safeSessionId,
+            messageCount: 1,
+            firstPrompt: cleanPrompt,
+            lastPrompt: cleanPrompt,
+            lastStageId: cleanStageId,
+            deviceType,
+            source: safeSource,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        } else if (state.sent < 200) {
           tx.update(chatRef, {
-            messageCount: curMsgs + 1,
+            messageCount: increment(1),
             lastPrompt: cleanPrompt,
             lastStageId: cleanStageId,
             source: safeSource,
             updatedAt: serverTimestamp()
           });
         }
-      }
 
-      if (!statsSnap.exists()) {
-        tx.set(statsRef, {
-          totalLikes: 0,
-          totalChatSessions: 1,
-          totalChatMessages: 1,
-          updatedAt: serverTimestamp()
-        });
-      } else {
-        const sd = statsSnap.data();
-        const curSessions = Math.max(0, Math.floor(Number(sd.totalChatSessions) || 0));
-        const curMessages = Math.max(0, Math.floor(Number(sd.totalChatMessages) || 0));
-        if (startedNow || isFirstMessage) {
-          tx.update(statsRef, {
-            totalChatSessions: curSessions + 1,
-            totalChatMessages: curMessages + 1,
+        if (!statsSnap.exists()) {
+          tx.set(statsRef, {
+            totalLikes: 0,
+            totalChatSessions: 1,
+            totalChatMessages: 1,
             updatedAt: serverTimestamp()
           });
         } else {
-          tx.update(statsRef, {
-            totalChatMessages: curMessages + 1,
-            updatedAt: serverTimestamp()
-          });
+          const sd = statsSnap.data();
+          const curSessions = Math.max(0, Math.floor(Number(sd.totalChatSessions) || 0));
+          const curMessages = Math.max(0, Math.floor(Number(sd.totalChatMessages) || 0));
+          if (createNow || isFirstMessage) {
+            tx.update(statsRef, {
+              totalChatSessions: curSessions + 1,
+              totalChatMessages: curMessages + 1,
+              updatedAt: serverTimestamp()
+            });
+          } else {
+            tx.update(statsRef, {
+              totalChatMessages: curMessages + 1,
+              updatedAt: serverTimestamp()
+            });
+          }
         }
-      }
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, `cloneChats/${safeSessionId}`);
-  }
+      });
+
+      state.created = true;
+      state.sent += 1;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `cloneChats/${safeSessionId}`);
+    }
+  };
+
+  // Serialize writes per session so message 2 never updates before message 1 creates the doc
+  const next = state.queue.then(runWrite, runWrite);
+  state.queue = next.catch(() => {});
+  return next;
 }
 
 export async function fetchOverviewStats() {
