@@ -4779,5 +4779,39 @@ document.addEventListener('DOMContentLoaded', () => {
     resizeSnow();
     syncSnowState();
   })();
+
+  /* ==========================================================================
+     19. Discreet Footer Link to Owner Insights Dashboard (/analytics.html)
+     ========================================================================== */
+  (() => {
+    if (document.body.classList.contains('analytics-page')) return;
+    const footerInner = document.querySelector('.footer__inner');
+    if (!footerInner || footerInner.querySelector('.footer__owner-link')) return;
+
+    const ownerLink = document.createElement('a');
+    ownerLink.href = 'analytics.html';
+    ownerLink.className = 'mono-label footer__owner-link';
+    ownerLink.textContent = 'Insights';
+    ownerLink.setAttribute('aria-label', 'Open owner analytics dashboard');
+
+    let actions = footerInner.querySelector('.footer__actions');
+    const topLink = footerInner.querySelector('.footer__top');
+    if (!actions) {
+      actions = document.createElement('div');
+      actions.className = 'footer__actions';
+      if (topLink) {
+        footerInner.insertBefore(actions, topLink);
+        actions.appendChild(ownerLink);
+        actions.appendChild(topLink);
+      } else {
+        footerInner.appendChild(actions);
+        actions.appendChild(ownerLink);
+      }
+    } else if (topLink) {
+      actions.insertBefore(ownerLink, topLink);
+    } else {
+      actions.appendChild(ownerLink);
+    }
+  })();
 });
 

@@ -1035,6 +1035,12 @@
       const data = await res.json();
       if (seq !== speakSeq) return;
 
+      if (data?.fallback) {
+        if (data?.message) setNote(data.message);
+        speakBrowserFallback(clean, seq, btn);
+        return;
+      }
+
       if (!res.ok || !data?.audioBase64) {
         if (data?.error) setNote(data.error);
         if (res.status === 429 || res.status >= 500) {

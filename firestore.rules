@@ -122,10 +122,13 @@ service cloud.firestore {
     match /creativeLikes/{likeId} {
       allow get: if isValidId(likeId);
 
-      // Queries are enforced to target documents with a valid projectId
-      allow list: if resource.data.projectId is string
-        && resource.data.projectId.size() >= 1
-        && resource.data.projectId.size() <= 80;
+      // Admin can list all like records; public queries are scoped to valid projectId docs
+      allow list: if isAdmin()
+        || (
+          resource.data.projectId is string
+          && resource.data.projectId.size() >= 1
+          && resource.data.projectId.size() <= 80
+        );
 
       allow create: if isValidId(likeId)
         && isValidCreativeLike(incoming())

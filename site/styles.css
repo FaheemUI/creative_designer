@@ -1729,6 +1729,20 @@ html[data-theme='light'] .theme-toggle {
   color: var(--accent);
 }
 
+.footer__owner-link {
+  color: var(--text-dim);
+  padding: 0.25rem 0;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.footer__owner-link:hover,
+.footer__owner-link.is-touch-hot,
+.footer__owner-link:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
 /* Case Study Modal */
 .modal {
   position: fixed;
@@ -6450,6 +6464,11 @@ html.is-intro-active .festive-snow {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+/* Guarantee author display: flex/grid/inline-flex never overrides [hidden] */
+.analytics-page [hidden] {
+  display: none !important;
 }
 
 .analytics-main {

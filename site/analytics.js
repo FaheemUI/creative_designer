@@ -257,7 +257,10 @@ async function clearDatabaseHistory(mode) {
   }
 
   try {
-    const { db } = await initFirebase();
+    const { db, auth } = await initFirebase();
+    if (auth.currentUser) {
+      await auth.currentUser.getIdToken(true);
+    }
     const statsRef = doc(db, 'stats', 'overview');
 
     if (mode === 'likes' || mode === 'all') {
@@ -273,13 +276,17 @@ async function clearDatabaseHistory(mode) {
       await updateDoc(statsRef, {
         totalLikes: 0,
         updatedAt: serverTimestamp()
-      }).catch(() => {});
+      }).catch((e) => {
+        if (e?.code !== 'not-found') throw e;
+      });
     } else if (mode === 'chats') {
       await updateDoc(statsRef, {
         totalChatSessions: 0,
         totalChatMessages: 0,
         updatedAt: serverTimestamp()
-      }).catch(() => {});
+      }).catch((e) => {
+        if (e?.code !== 'not-found') throw e;
+      });
     }
 
     if (clearBar) clearBar.hidden = true;
@@ -288,13 +295,16 @@ async function clearDatabaseHistory(mode) {
     }
     await loadDashboard();
   } catch (err) {
+    const code = err && typeof err === 'object' && 'code' in err ? String(err.code) : '';
+    const detail = err instanceof Error ? err.message : String(err || '');
+    const hint = code ? ` (${code})` : '';
     showError(
-      'Could not clear history. Confirm you are signed in as the verified owner account and try again.'
+      `Could not clear history${hint}: ${detail || 'Please refresh and try again.'}`
     );
     if (clearText) {
       clearText.textContent = 'Choose which records to permanently delete from Firestore.';
     }
-    console.error(err);
+    console.error('Clear history failed:', err);
   } finally {
     setClearBusy(false);
   }
