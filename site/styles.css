@@ -1960,7 +1960,7 @@ html[data-theme='light'] .theme-toggle {
 .footer-name {
   position: relative;
   width: 100%;
-  height: clamp(104px, 20vw, 480px);
+  height: clamp(134px, 22.5vw, 520px);
   margin-bottom: 1.75rem;
   overflow: hidden;
   touch-action: none;
@@ -1983,6 +1983,7 @@ html[data-theme='light'] .theme-toggle {
   inset: 0;
   display: grid;
   place-items: center;
+  padding-bottom: clamp(2.25rem, 4vw, 3.5rem);
   font-size: clamp(3rem, 21.5vw, 33rem);
   font-weight: 800;
   letter-spacing: -0.045em;
@@ -2001,13 +2002,13 @@ html[data-theme='light'] .theme-toggle {
 .footer-name__hint {
   position: absolute;
   left: 50%;
-  bottom: 0.35rem;
+  bottom: 0.45rem;
   transform: translateX(-50%);
-  font-size: 0.6rem;
+  font-size: clamp(0.46rem, 1.45vw, 0.62rem);
   color: var(--text-dim);
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0.65;
+  opacity: 0.72;
   transition: opacity 0.3s ease;
 }
 
@@ -3894,7 +3895,7 @@ html[data-theme='light'] .cascade-card.is-hovered {
   }
 
   .footer-name {
-    height: clamp(108px, 26vw, 220px);
+    height: clamp(134px, 30vw, 250px);
   }
 }
 

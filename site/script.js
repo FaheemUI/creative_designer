@@ -2071,16 +2071,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const inkRatio = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100 || 0.95;
       const ascRatio = (m.actualBoundingBoxAscent || 72) / 100;
 
-      const targetWidth = fw * 0.97;
-      let size = wRatio > 0 ? targetWidth / wRatio : fh * 0.8;
-      const maxSize = fh / inkRatio;
+      const targetWidth = fw * 0.96;
+      const hintReserve = Math.max(36, Math.round(fh * 0.14));
+      const availH = Math.max(48, fh - hintReserve);
+      let size = wRatio > 0 ? targetWidth / wRatio : availH * 0.8;
+      const maxSize = (availH * 0.92) / inkRatio;
       if (size > maxSize) size = maxSize;
 
       octx.font = fontAt(size);
       octx.fillStyle = '#fff';
       octx.textAlign = 'center';
       octx.textBaseline = 'alphabetic';
-      const baselineY = (fh - inkRatio * size) / 2 + ascRatio * size;
+      const baselineY = Math.max(ascRatio * size + 4, (availH - inkRatio * size) / 2 + ascRatio * size);
       octx.fillText(NAME, fw / 2, baselineY);
 
       const pixels = octx.getImageData(0, 0, fw, fh).data;
