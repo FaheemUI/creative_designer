@@ -3730,4 +3730,279 @@ document.addEventListener('DOMContentLoaded', () => {
     // Hold the settled wordmark + tool accents briefly, then lift to reveal hero
     schedule(dismissIntro, 2400);
   }
+
+  /* ==========================================================================
+     16. Navbar My Clone Ferrofluid Orb (cursor-reactive WebGL2 icon)
+     ========================================================================== */
+  let navOrbCanvas = document.getElementById('nav-clone-canvas');
+  const navOrbBtn = document.getElementById('nav-clone-btn');
+
+  if (navOrbCanvas && navOrbBtn) {
+    const ptr = { x: 0, y: 0, tx: 0, ty: 0, hovered: false };
+    let curSpeed = 0.85;
+    let curAmp = 0.16;
+    let curPulse = 0.0;
+
+    window.addEventListener('pointermove', (e) => {
+      const r = navOrbBtn.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dx = (e.clientX - cx) / Math.max(240, window.innerWidth * 0.35);
+      const dy = (e.clientY - cy) / Math.max(200, window.innerHeight * 0.35);
+      ptr.tx = Math.max(-1, Math.min(1, dx));
+      ptr.ty = Math.max(-1, Math.min(1, -dy));
+    }, { passive: true });
+
+    navOrbBtn.addEventListener('pointerenter', () => { ptr.hovered = true; });
+    navOrbBtn.addEventListener('pointerleave', () => { ptr.hovered = false; });
+    navOrbBtn.addEventListener('focus', () => { ptr.hovered = true; });
+    navOrbBtn.addEventListener('blur', () => { ptr.hovered = false; });
+
+    const gl = navOrbCanvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: false });
+    let webglStarted = false;
+
+    if (gl) {
+      const vsSrc = `#version 300 es
+        in vec2 a_pos;
+        out vec2 v_uv;
+        void main() {
+          v_uv = a_pos;
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }`;
+
+      const fsSrc = `#version 300 es
+        precision highp float;
+        in vec2 v_uv;
+        out vec4 fragColor;
+        uniform float u_time;
+        uniform vec2 u_mouse;
+        uniform float u_amp;
+        uniform float u_pulse;
+        uniform float u_light;
+
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+
+        float noise(vec3 x) {
+          vec3 i = floor(x);
+          vec3 f = fract(x);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+            f.z
+          );
+        }
+
+        float fbm(vec3 p) {
+          float v = 0.0;
+          float a = 0.52;
+          for (int i = 0; i < 4; i++) {
+            v += a * noise(p);
+            p = p * 2.04 + vec3(1.3, -0.9, 0.7);
+            a *= 0.48;
+          }
+          return v;
+        }
+
+        float map(vec3 p) {
+          vec3 q = p;
+          q.xy -= u_mouse * 0.18;
+          float n = fbm(q * 2.25 + vec3(u_time * 0.3, -u_time * 0.24, u_time * 0.2));
+          float ridge = sin(q.x * 5.2 + u_time * 1.5) * sin(q.y * 5.2 - u_time * 1.2) * 0.038;
+          float disp = (n - 0.48) * u_amp + ridge * (0.45 + u_pulse * 1.0);
+          return length(q) - (0.82 + disp);
+        }
+
+        vec3 calcNormal(vec3 p) {
+          vec2 e = vec2(0.01, -0.01);
+          return normalize(
+            e.xyy * map(p + e.xyy) +
+            e.yyx * map(p + e.yyx) +
+            e.yxy * map(p + e.yxy) +
+            e.xxx * map(p + e.xxx)
+          );
+        }
+
+        void main() {
+          vec2 uv = v_uv * 1.15;
+          vec3 ro = vec3(0.0, 0.0, 2.45);
+          vec3 rd = normalize(vec3(uv, -1.75));
+
+          float t = 0.0;
+          bool hit = false;
+          vec3 p = ro;
+          for (int i = 0; i < 36; i++) {
+            p = ro + rd * t;
+            float d = map(p);
+            if (d < 0.006) { hit = true; break; }
+            if (t > 4.0) break;
+            t += d * 0.88;
+          }
+
+          if (!hit) {
+            float glowDist = length(uv - u_mouse * 0.12);
+            float halo = smoothstep(1.0, 0.38, glowDist) * (0.16 + u_pulse * 0.18);
+            vec3 glowCol = mix(vec3(0.85, 0.76, 0.64), vec3(0.54, 0.42, 0.25), u_light);
+            fragColor = vec4(glowCol, halo * 0.6);
+            return;
+          }
+
+          vec3 n = calcNormal(p);
+          vec3 v = -rd;
+          float fres = pow(1.0 - max(dot(n, v), 0.0), 2.5);
+
+          vec3 l1 = normalize(vec3(0.7 + u_mouse.x * 0.75, 0.8 + u_mouse.y * 0.75, 0.9));
+          vec3 l2 = normalize(vec3(-0.8, -0.5, 0.55));
+          vec3 h1 = normalize(l1 + v);
+          vec3 h2 = normalize(l2 + v);
+
+          float diff1 = max(dot(n, l1), 0.0);
+          float spec1 = pow(max(dot(n, h1), 0.0), 40.0);
+          float spec2 = pow(max(dot(n, h2), 0.0), 20.0);
+
+          vec3 baseDark = vec3(0.06, 0.06, 0.075);
+          vec3 baseLight = vec3(0.11, 0.105, 0.12);
+          vec3 accentDark = vec3(0.86, 0.76, 0.62);
+          vec3 accentLight = vec3(0.72, 0.56, 0.34);
+          vec3 coolRim = vec3(0.62, 0.72, 0.88);
+
+          vec3 base = mix(baseDark, baseLight, u_light);
+          vec3 accent = mix(accentDark, accentLight, u_light);
+
+          float irid = 0.5 + 0.5 * sin(n.x * 3.8 + n.y * 3.1 + u_time * 0.9);
+          vec3 rimCol = mix(accent, coolRim, irid * 0.28 + u_pulse * 0.18);
+
+          vec3 col = base
+            + accent * diff1 * (0.3 + u_pulse * 0.16)
+            + rimCol * fres * (1.0 + u_pulse * 0.45)
+            + vec3(1.0, 0.96, 0.90) * spec1 * 1.2
+            + coolRim * spec2 * 0.34;
+
+          fragColor = vec4(col, 1.0);
+        }`;
+
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      };
+
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (vs && fs) {
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          webglStarted = true;
+          gl.useProgram(prog);
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+          const loc = gl.getAttribLocation(prog, 'a_pos');
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+          const uTime = gl.getUniformLocation(prog, 'u_time');
+          const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+          const uAmp = gl.getUniformLocation(prog, 'u_amp');
+          const uPulse = gl.getUniformLocation(prog, 'u_pulse');
+          const uLight = gl.getUniformLocation(prog, 'u_light');
+
+          let t = 0;
+          let last = performance.now();
+
+          const frame = (now) => {
+            const dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            const targetSpeed = ptr.hovered ? 2.1 : 0.88;
+            const targetAmp = ptr.hovered ? 0.28 : 0.16;
+            const targetPulse = ptr.hovered ? 0.95 : 0.05;
+
+            curSpeed += (targetSpeed - curSpeed) * 0.1;
+            curAmp += (targetAmp - curAmp) * 0.1;
+            curPulse += (targetPulse - curPulse) * 0.12;
+            ptr.x += (ptr.tx - ptr.x) * 0.1;
+            ptr.y += (ptr.ty - ptr.y) * 0.1;
+            t += dt * (prefersReducedMotion ? 0.25 : curSpeed);
+
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light' ? 1.0 : 0.0;
+            gl.viewport(0, 0, navOrbCanvas.width, navOrbCanvas.height);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.uniform1f(uTime, t);
+            gl.uniform2f(uMouse, ptr.x, ptr.y);
+            gl.uniform1f(uAmp, curAmp);
+            gl.uniform1f(uPulse, curPulse);
+            gl.uniform1f(uLight, isLight);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        }
+      }
+
+      if (!webglStarted) {
+        const replacement = navOrbCanvas.cloneNode(false);
+        navOrbCanvas.replaceWith(replacement);
+        navOrbCanvas = replacement;
+      }
+    }
+
+    if (!webglStarted) {
+      const ctx = navOrbCanvas.getContext('2d');
+      if (ctx) {
+        let t = 0;
+        const drawFallback = () => {
+          const targetSpeed = ptr.hovered ? 2.1 : 0.88;
+          const targetAmp = ptr.hovered ? 0.28 : 0.16;
+          curSpeed += (targetSpeed - curSpeed) * 0.1;
+          curAmp += (targetAmp - curAmp) * 0.1;
+          ptr.x += (ptr.tx - ptr.x) * 0.1;
+          ptr.y += (ptr.ty - ptr.y) * 0.1;
+          t += prefersReducedMotion ? 0.008 : 0.02 * curSpeed;
+
+          const w = navOrbCanvas.width;
+          const h = navOrbCanvas.height;
+          const cx = w / 2 + ptr.x * 6;
+          const cy = h / 2 - ptr.y * 6;
+          const baseR = w * 0.34;
+          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+          ctx.clearRect(0, 0, w, h);
+          ctx.beginPath();
+          for (let i = 0; i <= 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            const wob = Math.sin(a * 4 + t * 1.8) * (baseR * 0.09 * curAmp * 4) +
+              Math.cos(a * 3 - t * 1.3) * (baseR * 0.07 * curAmp * 4);
+            const r = baseR + wob;
+            const px = cx + Math.cos(a) * r;
+            const py = cy + Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+
+          const grad = ctx.createRadialGradient(cx - baseR * 0.32, cy - baseR * 0.32, baseR * 0.1, cx, cy, baseR * 1.15);
+          grad.addColorStop(0, isLight ? '#d8c2a0' : '#f1e4d0');
+          grad.addColorStop(0.35, isLight ? '#554735' : '#4a4034');
+          grad.addColorStop(1, isLight ? '#18181d' : '#0b0b0e');
+          ctx.fillStyle = grad;
+          ctx.fill();
+          requestAnimationFrame(drawFallback);
+        };
+        requestAnimationFrame(drawFallback);
+      }
+    }
+
+  }
 });

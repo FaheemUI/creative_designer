@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Clone &mdash; Faheem J | Creative Designer</title>
+  <meta name="description" content="Talk to Faheem J's interactive AI clone — a liquid ferrofluid portfolio guide that answers questions about his UI/UX, branding, video editing, and tools while pulling up real work." />
+
+  <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" crossorigin="anonymous" />
+
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+  <script>
+    /* Restore the saved theme before first paint (no flash of the wrong theme) */
+    try {
+      if (localStorage.getItem('fj-theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261218p" />
+</head>
+<body class="clone-page">
+  <!-- Custom Cursor (Desktop Only) -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__label" id="cursor-label">View</span>
+  </div>
+
+  <!-- Minimal Fixed Header -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <div class="header__left">
+        <a href="index.html" class="brand" aria-label="Faheem J Home">
+          <img class="brand__mark" src="assets/img/logo.png" alt="" width="30" height="30" />
+          <span class="brand__name">Faheem J</span>
+        </a>
+        <a href="clone.html" class="nav-clone-btn" id="nav-clone-btn" aria-label="My Clone — Interactive AI Guide" aria-current="page" title="My Clone">
+          <canvas class="nav-clone-btn__canvas" id="nav-clone-canvas" width="96" height="96" aria-hidden="true"></canvas>
+          <span class="nav-clone-btn__tip mono-label" aria-hidden="true">My Clone</span>
+        </a>
+      </div>
+
+      <div class="header__right">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.2" />
+            <path d="M8 1.2v1.7M8 13.1v1.7M14.8 8h-1.7M2.9 8H1.2M12.8 3.2l-1.2 1.2M4.4 11.6l-1.2 1.2M12.8 12.8l-1.2-1.2M4.4 4.4 3.2 3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.6 9.7A5.7 5.7 0 0 1 6.3 2.4a5.7 5.7 0 1 0 7.3 7.3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button type="button" class="btn btn--ghost btn--sm header-cta" id="open-booking-btn">
+          <span>Schedule Meeting</span>
+        </button>
+
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-overlay">
+          <span class="menu-toggle__lines" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Animated Full-Screen Navigation Overlay -->
+  <div class="nav-overlay" id="nav-overlay" aria-hidden="true">
+    <div class="container nav-overlay__inner">
+      <nav class="nav-overlay__links" aria-label="Primary Navigation">
+        <a href="about.html" class="nav-overlay__link" style="--i: 0">
+          <span class="mono-label">01</span>
+          <span>About</span>
+        </a>
+        <a href="archive.html" class="nav-overlay__link" style="--i: 1">
+          <span class="mono-label">02</span>
+          <span>Portfolio</span>
+        </a>
+        <a href="skills.html" class="nav-overlay__link" style="--i: 2">
+          <span class="mono-label">03</span>
+          <span>Skills &amp; Tools</span>
+        </a>
+        <a href="contact.html" class="nav-overlay__link" style="--i: 3">
+          <span class="mono-label">04</span>
+          <span>Contact</span>
+        </a>
+      </nav>
+
+      <div class="nav-overlay__meta">
+        <div class="nav-overlay__meta-group">
+          <span class="mono-label">Email</span>
+          <a href="mailto:faheemui635@gmail.com">faheemui635@gmail.com</a>
+        </div>
+        <div class="nav-overlay__meta-group">
+          <span class="mono-label">Phone</span>
+          <a href="https://wa.me/919176468416" target="_blank" rel="noopener">+91-91764 68416</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="top">
+    <section class="clone-section" aria-label="Interactive AI Clone of Faheem J">
+      <div class="container">
+        <div class="hero__eyebrow reveal">
+          <span class="mono-label">Interactive Guide &mdash; My Clone</span>
+          <span class="mono-label hero__clock" id="local-clock">LOCAL 00:00</span>
+        </div>
+
+        <div class="clone-head reveal">
+          <h1 class="clone-head__title">
+            A portfolio that <em class="serif-italic">talks back.</em>
+          </h1>
+          <p class="clone-head__lead">
+            Ask my clone about my UI/UX case studies, brand work, video edits, tools, or how we can work together. As it answers, it pulls up the matching work right beside it.
+          </p>
+        </div>
+
+        <!-- Main Split: Left Liquid Ferrofluid Clone + Chat / Right Live Stage Guide -->
+        <div class="clone-grid">
+          <!-- Left Column: Orb + Transcript + Input -->
+          <div class="clone-console reveal" id="clone-console" data-state="idle">
+            <div class="clone-orb-panel">
+              <div class="clone-badge" aria-hidden="true">
+                <span class="clone-badge__dot"></span>
+                <span class="mono-label">Faheem&rsquo;s clone &middot; Not me</span>
+              </div>
+
+              <button type="button" class="clone-voice-btn" id="clone-voice-toggle" aria-pressed="true" title="Toggle voice replies">
+                <svg class="clone-voice-btn__on" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M11 5L6 9H2v6h4l5 4V5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <svg class="clone-voice-btn__off" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M11 5L6 9H2v6h4l5 4V5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M22 9l-6 6M16 9l6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span class="mono-label" id="clone-voice-label">Voice On</span>
+              </button>
+
+              <div class="clone-orb-stage" id="clone-orb-stage">
+                <div class="clone-orb-halo" aria-hidden="true"></div>
+                <canvas class="clone-orb-canvas" id="clone-orb-canvas" width="440" height="440" aria-label="Interactive liquid ferrofluid portrait orb"></canvas>
+              </div>
+
+              <div class="clone-state-row">
+                <span class="mono-label clone-state-label" id="clone-state-label">Ready</span>
+                <div class="clone-eq" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Transcript -->
+            <div class="clone-transcript" id="clone-transcript" role="log" aria-live="polite" aria-label="Conversation with Faheem's clone"></div>
+
+            <!-- Quick Starter Prompts -->
+            <div class="clone-prompts" id="clone-prompts" role="group" aria-label="Suggested questions">
+              <button type="button" class="clone-prompt-chip" data-prompt="Show me your UI/UX projects">UI/UX work</button>
+              <button type="button" class="clone-prompt-chip" data-prompt="What tools and software do you use?">My tools</button>
+              <button type="button" class="clone-prompt-chip" data-prompt="Show me your video editing and motion reels">Video &amp; motion</button>
+              <button type="button" class="clone-prompt-chip" data-prompt="Show me your branding and graphic design work">Branding</button>
+              <button type="button" class="clone-prompt-chip" data-prompt="How can I hire or book a call with you?">Hire me</button>
+            </div>
+
+            <!-- Chat / Voice Input Form -->
+            <form class="clone-form" id="clone-form" autocomplete="off">
+              <button type="button" class="clone-mic-btn" id="clone-mic-btn" aria-label="Speak your question" aria-pressed="false" title="Ask with your voice">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.6"/>
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <input type="text" class="clone-input" id="clone-input" maxlength="600" placeholder="Ask Faheem's clone..." aria-label="Ask Faheem's clone" />
+              <button type="submit" class="btn btn--primary btn--sm clone-send-btn" id="clone-send-btn">
+                <span>Ask</span>
+              </button>
+            </form>
+            <p class="clone-note mono-label" id="clone-note">Tip: Use the mic button to talk, or click any starter prompt.</p>
+          </div>
+
+          <!-- Right Column: Live Stage Guide (Co-browsing Showcase) -->
+          <aside class="clone-stage reveal" id="clone-stage" aria-label="Stage Guide preview">
+            <div class="clone-stage__top">
+              <span class="mono-label clone-stage__kicker" id="stage-kicker">Stage Guide &middot; UI/UX</span>
+              <div class="clone-stage__nav">
+                <button type="button" class="clone-stage__arrow" id="stage-prev" aria-label="Previous work on stage" title="Previous work">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M9 2.5L4.5 7L9 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <span class="mono-label clone-stage__index" id="stage-index">01 / 16</span>
+                <button type="button" class="clone-stage__arrow" id="stage-next" aria-label="Next work on stage" title="Next work">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M5 2.5L9.5 7L5 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="clone-stage__media" id="stage-media">
+              <img src="assets/uiux-healthcare.jpg" alt="Healthcare Website & Landing Page design preview" id="stage-img" />
+              <video id="stage-video" class="clone-stage__video" controls muted loop playsinline preload="metadata" hidden></video>
+              <div class="clone-stage__custom" id="stage-custom" hidden></div>
+              <div class="clone-stage__status mono-label" id="stage-status" hidden>Loading preview&hellip;</div>
+              <button type="button" class="clone-stage__zoom mono-label" id="stage-zoom" aria-pressed="false" title="Toggle full-page view">Full View</button>
+            </div>
+
+            <div class="clone-stage__body">
+              <h2 class="clone-stage__title" id="stage-title">Healthcare Website &amp; Landing Page</h2>
+              <p class="clone-stage__desc" id="stage-desc">
+                Clear patient-focused visual hierarchy and calm booking flows built to convert visitors into scheduled appointments.
+              </p>
+              <div class="clone-stage__tags" id="stage-tags"></div>
+              <div class="clone-stage__actions">
+                <a href="archive.html" class="btn btn--primary btn--sm" id="stage-cta">
+                  <span id="stage-cta-label">Explore Portfolio</span>
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <a href="contact.html" class="btn btn--ghost btn--sm">Start a Project</a>
+              </div>
+            </div>
+
+            <!-- Stage Dock Switcher (every portfolio category & feature) -->
+            <div class="clone-dock" role="tablist" aria-label="Browse portfolio categories on stage">
+              <button type="button" class="clone-dock__btn is-active" data-stage-btn="healthcare" data-stage-cat="uiux" role="tab" aria-selected="true">UI/UX</button>
+              <button type="button" class="clone-dock__btn" data-stage-btn="casa" data-stage-cat="branding" role="tab" aria-selected="false">Branding</button>
+              <button type="button" class="clone-dock__btn" data-stage-btn="video-motion" data-stage-cat="video" role="tab" aria-selected="false">Video &amp; Motion</button>
+              <button type="button" class="clone-dock__btn" data-stage-btn="explorex" data-stage-cat="profiles" role="tab" aria-selected="false">Brand PDFs</button>
+              <button type="button" class="clone-dock__btn" data-stage-btn="skills" data-stage-cat="skills" role="tab" aria-selected="false">Tools</button>
+              <button type="button" class="clone-dock__btn" data-stage-btn="about" data-stage-cat="about" role="tab" aria-selected="false">About</button>
+              <button type="button" class="clone-dock__btn" data-stage-btn="contact" data-stage-cat="contact" role="tab" aria-selected="false">Contact</button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Brief Honest Lab Note Strip -->
+        <div class="clone-meta reveal">
+          <div class="clone-meta__item">
+            <span class="mono-label">01 / Visual</span>
+            <p>Custom WebGL2 ferrofluid orb that reacts to your cursor and shifts motion across idle, listening, thinking, and speaking states.</p>
+          </div>
+          <div class="clone-meta__item">
+            <span class="mono-label">02 / Stage Guide</span>
+            <p>Instead of trapped chat bubbles, every answer can pull the matching project, reel, tool stack, or booking card onto the live stage.</p>
+          </div>
+          <div class="clone-meta__item">
+            <span class="mono-label">03 / Guardrails</span>
+            <p>Strictly grounded in my real projects, experience, and tools — clearly labeled as a clone, with an accessible live transcript and mute toggle.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Schedule Meeting Modal (shared across pages) -->
+  <div class="modal" id="booking-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+    <div class="modal__backdrop" id="booking-backdrop"></div>
+    <div class="modal__content booking-modal__content">
+      <button class="modal__close" id="booking-close" aria-label="Close booking modal">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M4 4L16 16M16 4L4 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="booking-modal__header">
+        <span class="mono-label section-kicker">Book a Call</span>
+        <h2 class="booking-modal__title" id="booking-modal-title">Pick a time <em class="serif-italic">to talk.</em></h2>
+      </div>
+      <div class="booking-modal__body">
+        <div class="cal-head">
+          <button type="button" class="cal-nav" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+          <span class="cal-month mono-label" id="cal-month"></span>
+          <button type="button" class="cal-nav" id="cal-next" aria-label="Next month">&rsaquo;</button>
+        </div>
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div class="cal-grid" id="cal-grid" role="grid" aria-label="Select a date"></div>
+        <div class="booking-times" id="booking-times" hidden>
+          <span class="mono-label booking-times__label" id="booking-times-label">Available times</span>
+          <div class="booking-times__list" id="booking-times-list"></div>
+        </div>
+        <div class="booking-summary" id="booking-summary" hidden>
+          <span class="mono-label booking-summary__label">Selected Slot</span>
+          <p class="booking-summary__value" id="booking-summary-value"></p>
+        </div>
+        <div class="booking-actions">
+          <a href="mailto:faheemui635@gmail.com?subject=Meeting%20Request" class="btn btn--primary booking-submit" id="booking-submit" target="_blank" rel="noopener">
+            <span>Confirm via Email</span>
+          </a>
+          <a href="https://wa.me/919176468416" class="btn btn--ghost booking-wa" id="booking-wa" target="_blank" rel="noopener">
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-name" id="footer-name">
+      <canvas class="footer-name__canvas" id="footer-name-canvas" aria-hidden="true"></canvas>
+      <span class="footer-name__text">Faheem J</span>
+      <span class="footer-name__hint mono-label">Move your cursor over the name</span>
+    </div>
+    <div class="container footer__inner">
+      <span class="mono-label">&copy; 2026 Faheem J. All rights reserved.</span>
+      <a href="#top" class="mono-label footer__top">Back to top &uarr;</a>
+    </div>
+  </footer>
+
+  <script src="script.js?v=20261218p"></script>
+  <script src="clone.js?v=20261218p"></script>
+</body>
+</html>

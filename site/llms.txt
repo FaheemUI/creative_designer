@@ -1,0 +1,37 @@
+# Faheem J — Creative Designer
+
+> Creative Designer specializing in UI/UX design, brand identity, graphic design, video editing, and motion graphics — crafting clear, conversion-driven websites, prototypes, and campaign visuals for healthcare, startups, retail, and events.
+
+Contact: faheemui635@gmail.com | WhatsApp: +91-91764 68416
+
+## Pages
+- [Home](/): Portfolio overview with interactive mini-game (hit 100 points to unlock a free sample design).
+- [About](/about.html): Background and 4-discipline Experience Lab (UI/UX 4y, Graphic 4y, Editing 3y, Motion 2y).
+- [Portfolio](/archive.html): Full curated showcase across UI/UX, Graphic & Branding, Video & Motion, and Brand Profile decks.
+- [Skills & Tools](/skills.html): Categorized software stack across Design & Web, Video & Motion, and AI / Vibe Coding.
+- [Contact](/contact.html): Direct email, WhatsApp, and meeting scheduler.
+- [My Clone](/clone.html): Interactive AI clone of Faheem J with liquid ferrofluid portrait, voice/text chat, and guided Stage previews.
+
+## Selected Projects
+### UI/UX & Web Design
+- Healthcare Website & Landing Page
+- Dermatology Clinic Experience
+- Musical School Website
+- The Whispering Forest Resorts
+
+### Graphic Design, Logo & Branding
+- Casa Di Gelatos, Ecoline Clothing, Evara, MAK Home, Recharge Kit, Revaya, Skill Masters, Steel Pulse, TTE Galaxy, Zavora, Misu
+
+### Video Editing & Motion Graphics
+- AI Commercial Video
+- Influencer Campaign Edits (Angel x TTE)
+- Motion Graphics & Brand Reels (Trinetrix)
+
+### Brand Profiles (PDF)
+- Explorex Brand Profile
+- Markhor Brand Profile
+
+## Tools
+- Design & Web: Figma, Adobe Photoshop, Adobe Illustrator, Adobe InDesign, Canva, Framer, Webflow, Spline
+- Video & Motion: Adobe Premiere Pro, DaVinci Resolve, Adobe After Effects, CapCut
+- AI, Automation & Vibe Coding: ChatGPT, Claude, Gemini, Higgsfield, Cursor, OpenCode, Freebuff, Antigravity
