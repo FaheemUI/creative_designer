@@ -22,7 +22,7 @@
       }
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261219o" />
+  <link rel="stylesheet" href="styles.css?v=20261219q" />
 </head>
 <body class="analytics-page">
   <div class="grain" aria-hidden="true"></div>
@@ -67,8 +67,32 @@
           <button type="button" class="btn btn--ghost btn--sm" id="analytics-refresh">
             <span>Refresh Data</span>
           </button>
+          <button type="button" class="btn btn--ghost btn--sm analytics-btn--danger" id="analytics-clear-open">
+            <span>Clear History</span>
+          </button>
           <button type="button" class="btn btn--ghost btn--sm" id="analytics-signout">
             <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Clear History Confirmation Bar (Owner Only) -->
+      <div class="analytics-clear-bar" id="analytics-clear-bar" role="region" aria-label="Clear database history" hidden>
+        <p class="analytics-clear-bar__text" id="analytics-clear-text">
+          Choose which records to permanently delete from Firestore.
+        </p>
+        <div class="analytics-clear-bar__btns">
+          <button type="button" class="btn btn--ghost btn--sm analytics-btn--danger" id="analytics-clear-likes">
+            <span>Clear Likes</span>
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm analytics-btn--danger" id="analytics-clear-chats">
+            <span>Clear Clone Chats</span>
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm analytics-btn--danger-solid" id="analytics-clear-all">
+            <span>Clear All</span>
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" id="analytics-clear-cancel">
+            <span>Cancel</span>
           </button>
         </div>
       </div>
@@ -140,6 +164,6 @@
     </div>
   </footer>
 
-  <script type="module" src="analytics.js?v=20261219p"></script>
+  <script type="module" src="analytics.js?v=20261219q"></script>
 </body>
 </html>

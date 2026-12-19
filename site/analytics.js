@@ -5,7 +5,12 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 import {
   collection,
+  doc,
   getDocs,
+  deleteDoc,
+  updateDoc,
+  writeBatch,
+  serverTimestamp,
   query,
   orderBy,
   limit
@@ -52,6 +57,13 @@ const gateSignOutBtn = document.getElementById('analytics-gate-signout');
 const authedActions = document.getElementById('analytics-authed-actions');
 const refreshBtn = document.getElementById('analytics-refresh');
 const signOutBtn = document.getElementById('analytics-signout');
+const clearOpenBtn = document.getElementById('analytics-clear-open');
+const clearBar = document.getElementById('analytics-clear-bar');
+const clearText = document.getElementById('analytics-clear-text');
+const clearLikesBtn = document.getElementById('analytics-clear-likes');
+const clearChatsBtn = document.getElementById('analytics-clear-chats');
+const clearAllBtn = document.getElementById('analytics-clear-all');
+const clearCancelBtn = document.getElementById('analytics-clear-cancel');
 const errorEl = document.getElementById('analytics-error');
 const kpisEl = document.getElementById('analytics-kpis');
 const gridEl = document.getElementById('analytics-grid');
@@ -213,6 +225,81 @@ async function loadDashboard() {
   }
 }
 
+async function deleteCollectionInBatches(db, collectionName) {
+  let totalDeleted = 0;
+  while (true) {
+    const snap = await getDocs(query(collection(db, collectionName), limit(100)));
+    if (snap.empty) break;
+    const batch = writeBatch(db);
+    snap.forEach((d) => {
+      batch.delete(d.ref);
+    });
+    await batch.commit();
+    totalDeleted += snap.size;
+    if (snap.size < 100) break;
+  }
+  return totalDeleted;
+}
+
+const setClearBusy = (busy) => {
+  [clearOpenBtn, clearLikesBtn, clearChatsBtn, clearAllBtn, clearCancelBtn, refreshBtn].forEach(
+    (btn) => {
+      if (btn) btn.disabled = busy;
+    }
+  );
+};
+
+async function clearDatabaseHistory(mode) {
+  showError('');
+  setClearBusy(true);
+  if (clearText) {
+    clearText.textContent = 'Deleting records from Firestore...';
+  }
+
+  try {
+    const { db } = await initFirebase();
+    const statsRef = doc(db, 'stats', 'overview');
+
+    if (mode === 'likes' || mode === 'all') {
+      await deleteCollectionInBatches(db, 'creativeLikes');
+    }
+    if (mode === 'chats' || mode === 'all') {
+      await deleteCollectionInBatches(db, 'cloneChats');
+    }
+
+    if (mode === 'all') {
+      await deleteDoc(statsRef);
+    } else if (mode === 'likes') {
+      await updateDoc(statsRef, {
+        totalLikes: 0,
+        updatedAt: serverTimestamp()
+      }).catch(() => {});
+    } else if (mode === 'chats') {
+      await updateDoc(statsRef, {
+        totalChatSessions: 0,
+        totalChatMessages: 0,
+        updatedAt: serverTimestamp()
+      }).catch(() => {});
+    }
+
+    if (clearBar) clearBar.hidden = true;
+    if (clearText) {
+      clearText.textContent = 'Choose which records to permanently delete from Firestore.';
+    }
+    await loadDashboard();
+  } catch (err) {
+    showError(
+      'Could not clear history. Confirm you are signed in as the verified owner account and try again.'
+    );
+    if (clearText) {
+      clearText.textContent = 'Choose which records to permanently delete from Firestore.';
+    }
+    console.error(err);
+  } finally {
+    setClearBusy(false);
+  }
+}
+
 async function boot() {
   try {
     const { auth, googleProvider } = await initFirebase();
@@ -232,6 +319,7 @@ async function boot() {
       } else if (user) {
         gateEl.hidden = false;
         authedActions.hidden = true;
+        if (clearBar) clearBar.hidden = true;
         kpisEl.hidden = true;
         gridEl.hidden = true;
         gateTitle.textContent = 'Access restricted to portfolio owner';
@@ -241,6 +329,7 @@ async function boot() {
       } else {
         gateEl.hidden = false;
         authedActions.hidden = true;
+        if (clearBar) clearBar.hidden = true;
         kpisEl.hidden = true;
         gridEl.hidden = true;
         gateTitle.textContent = 'Sign in to view private chat insights';
@@ -274,6 +363,20 @@ async function boot() {
     if (signOutBtn) signOutBtn.addEventListener('click', doSignOut);
     if (gateSignOutBtn) gateSignOutBtn.addEventListener('click', doSignOut);
     if (refreshBtn) refreshBtn.addEventListener('click', loadDashboard);
+
+    if (clearOpenBtn && clearBar) {
+      clearOpenBtn.addEventListener('click', () => {
+        clearBar.hidden = !clearBar.hidden;
+      });
+    }
+    if (clearCancelBtn && clearBar) {
+      clearCancelBtn.addEventListener('click', () => {
+        clearBar.hidden = true;
+      });
+    }
+    if (clearLikesBtn) clearLikesBtn.addEventListener('click', () => clearDatabaseHistory('likes'));
+    if (clearChatsBtn) clearChatsBtn.addEventListener('click', () => clearDatabaseHistory('chats'));
+    if (clearAllBtn) clearAllBtn.addEventListener('click', () => clearDatabaseHistory('all'));
   } catch (err) {
     showError('Firebase failed to initialize. Check firebase-applet-config.json.');
     console.error(err);

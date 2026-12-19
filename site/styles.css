@@ -6538,6 +6538,70 @@ html[data-theme='light'] .analytics-error {
   border-color: rgba(185, 28, 28, 0.25);
 }
 
+.analytics-btn--danger {
+  color: #ff9c9c;
+  border-color: rgba(255, 92, 92, 0.35);
+}
+
+.analytics-btn--danger:hover {
+  border-color: rgba(255, 92, 92, 0.7);
+  background: rgba(255, 92, 92, 0.12);
+}
+
+.analytics-btn--danger-solid {
+  color: #ffffff;
+  background: #c53030;
+  border-color: #c53030;
+}
+
+.analytics-btn--danger-solid:hover {
+  background: #9b2c2c;
+  border-color: #9b2c2c;
+}
+
+html[data-theme='light'] .analytics-btn--danger {
+  color: #9e1c1c;
+  border-color: rgba(185, 28, 28, 0.32);
+}
+
+html[data-theme='light'] .analytics-btn--danger:hover {
+  background: rgba(185, 28, 28, 0.08);
+  border-color: rgba(185, 28, 28, 0.6);
+}
+
+.analytics-clear-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border: 1px solid rgba(255, 92, 92, 0.32);
+  background: rgba(255, 92, 92, 0.06);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+}
+
+.analytics-clear-bar[hidden] {
+  display: none;
+}
+
+.analytics-clear-bar__text {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.analytics-clear-bar__btns {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+html[data-theme='light'] .analytics-clear-bar {
+  border-color: rgba(185, 28, 28, 0.25);
+  background: rgba(185, 28, 28, 0.04);
+}
+
 .analytics-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
