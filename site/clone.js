@@ -539,17 +539,52 @@
     if (stateLabel) stateLabel.textContent = STATE_LABELS[next] || 'Ready';
   };
 
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false };
   if (orbStage) {
-    orbStage.addEventListener('pointermove', (e) => {
+    const updateOrbPoint = (clientX, clientY) => {
       const r = orbStage.getBoundingClientRect();
-      pointer.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
-      pointer.ty = -(((e.clientY - r.top) / r.height) * 2 - 1);
-    });
-    orbStage.addEventListener('pointerleave', () => {
+      if (!r.width || !r.height) return;
+      pointer.tx = Math.max(-1, Math.min(1, ((clientX - r.left) / r.width) * 2 - 1));
+      pointer.ty = Math.max(-1, Math.min(1, -(((clientY - r.top) / r.height) * 2 - 1)));
+      pointer.active = true;
+    };
+
+    const resetOrbPoint = () => {
       pointer.tx = 0;
       pointer.ty = 0;
+      pointer.active = false;
+    };
+
+    orbStage.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      updateOrbPoint(e.clientX, e.clientY);
     });
+    orbStage.addEventListener('pointerleave', resetOrbPoint);
+
+    orbStage.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!e.touches || !e.touches.length) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        updateOrbPoint(t.clientX, t.clientY);
+      },
+      { passive: false }
+    );
+
+    orbStage.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!e.touches || !e.touches.length) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        updateOrbPoint(t.clientX, t.clientY);
+      },
+      { passive: false }
+    );
+
+    orbStage.addEventListener('touchend', resetOrbPoint);
+    orbStage.addEventListener('touchcancel', resetOrbPoint);
   }
 
   const initFerroOrb = () => {
@@ -560,6 +595,7 @@
       if (orbState === 'listening') return { speed: 1.45, amp: 0.24, pulse: 0.9 };
       if (orbState === 'thinking')  return { speed: 2.35, amp: 0.30, pulse: 0.55 };
       if (orbState === 'speaking')  return { speed: 2.05, amp: 0.34, pulse: 1.0 };
+      if (pointer.active)           return { speed: 1.45, amp: 0.24, pulse: 0.52 };
       return { speed: 0.72, amp: 0.14, pulse: 0.0 };
     };
 

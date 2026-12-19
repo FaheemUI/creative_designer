@@ -1884,12 +1884,14 @@ document.addEventListener('DOMContentLoaded', () => {
       paddle.x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     });
 
-    gameWrap.addEventListener('touchmove', (e) => {
-      if (!running) return;
+    const handleGameTouch = (e) => {
+      if (!running || !e.touches || !e.touches.length) return;
       e.preventDefault();
       const rect = gameWrap.getBoundingClientRect();
       paddle.x = Math.max(0, Math.min(1, (e.touches[0].clientX - rect.left) / rect.width));
-    }, { passive: false });
+    };
+    gameWrap.addEventListener('touchstart', handleGameTouch, { passive: false });
+    gameWrap.addEventListener('touchmove', handleGameTouch, { passive: false });
 
     // Keyboard controls — Arrow keys or A/D while the game is running
     const isLeftKey = (key) => key === 'ArrowLeft' || key === 'a' || key === 'A';
@@ -3243,6 +3245,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (stage) {
+      let touchScrubMoved = false;
+      let touchScrubStartX = 0;
+      let touchScrubStartY = 0;
+
       const clearHover = () => {
         if (hoveredIdx === null) return;
         hoveredIdx = null;
@@ -3250,20 +3256,70 @@ document.addEventListener('DOMContentLoaded', () => {
         updateHeader(false);
       };
 
-      const handleStageMove = (e) => {
-        if (e.pointerType && e.pointerType === 'touch') return;
-        const target = e.target && e.target.closest ? e.target.closest('.cascade-card') : null;
-        if (!target || !stage.contains(target)) return;
-        if (target.classList.contains('is-exiting') || target.classList.contains('is-hidden-slot')) return;
+      const applyCascadeHit = (target) => {
+        if (!target || !stage.contains(target)) return false;
+        if (target.classList.contains('is-exiting') || target.classList.contains('is-hidden-slot')) return false;
         const idx = Number(target.dataset.idx);
-        if (!Number.isInteger(idx) || idx === hoveredIdx) return;
-        hoveredIdx = idx;
-        layoutCards(-1);
-        updateHeader(false, idx);
+        if (!Number.isInteger(idx)) return false;
+        if (idx !== hoveredIdx) {
+          hoveredIdx = idx;
+          layoutCards(-1);
+          updateHeader(false, idx);
+        }
+        return true;
+      };
+
+      const handleStageMove = (e) => {
+        if (e.pointerType === 'touch') return;
+        const target = e.target && e.target.closest ? e.target.closest('.cascade-card') : null;
+        applyCascadeHit(target);
       };
 
       stage.addEventListener('pointermove', handleStageMove);
       stage.addEventListener('pointerleave', clearHover);
+
+      stage.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!e.touches || !e.touches.length) return;
+          const t = e.touches[0];
+          touchScrubMoved = false;
+          touchScrubStartX = t.clientX;
+          touchScrubStartY = t.clientY;
+          const hit = document.elementFromPoint(t.clientX, t.clientY);
+          const card = hit && hit.closest ? hit.closest('.cascade-card') : null;
+          applyCascadeHit(card);
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener(
+        'touchmove',
+        (e) => {
+          if (!e.touches || !e.touches.length) return;
+          const t = e.touches[0];
+          const dx = Math.abs(t.clientX - touchScrubStartX);
+          const dy = Math.abs(t.clientY - touchScrubStartY);
+          if (dx > 8 || dy > 8) touchScrubMoved = true;
+
+          const hit = document.elementFromPoint(t.clientX, t.clientY);
+          const card = hit && hit.closest ? hit.closest('.cascade-card') : null;
+          if (card && applyCascadeHit(card) && e.cancelable) {
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+
+      stage.addEventListener('touchend', () => {
+        if (touchScrubMoved) {
+          setTimeout(clearHover, 140);
+        } else {
+          setTimeout(clearHover, 60);
+        }
+      });
+
+      stage.addEventListener('touchcancel', clearHover);
     }
 
     const setFilter = (filter) => {
@@ -3588,18 +3644,32 @@ document.addEventListener('DOMContentLoaded', () => {
             '<svg width="9" height="10" viewBox="0 0 9 10" fill="currentColor" aria-hidden="true"><path d="M0 0L9 5L0 10Z"/></svg>Video';
           tile.appendChild(badge);
 
-          tile.addEventListener('mouseenter', () => {
-            if (prefersReducedMotion) return;
-            vid.play().catch(() => {});
-          });
-          tile.addEventListener('mouseleave', () => {
+          const stopTileVideo = () => {
+            tile.classList.remove('is-touch-hot');
             vid.pause();
             try {
               vid.currentTime = 0;
             } catch {
               /* ignore */
             }
+          };
+
+          tile.addEventListener('mouseenter', () => {
+            if (prefersReducedMotion) return;
+            vid.play().catch(() => {});
           });
+          tile.addEventListener('mouseleave', stopTileVideo);
+          tile.addEventListener(
+            'touchstart',
+            () => {
+              if (prefersReducedMotion) return;
+              tile.classList.add('is-touch-hot');
+              vid.play().catch(() => {});
+            },
+            { passive: true }
+          );
+          tile.addEventListener('touchend', () => setTimeout(stopTileVideo, 900));
+          tile.addEventListener('touchcancel', stopTileVideo);
         } else {
           const img = document.createElement('img');
           img.src = encodeURI(file.src);
@@ -3731,6 +3801,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (projectDock && projectDockTrack) {
       projectDock.addEventListener('mousemove', (e) => handleDockMagnify(e.clientX));
       projectDock.addEventListener('mouseleave', resetDockScale);
+      projectDock.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches && e.touches.length) handleDockMagnify(e.touches[0].clientX);
+        },
+        { passive: true }
+      );
+      projectDock.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches && e.touches.length) handleDockMagnify(e.touches[0].clientX);
+        },
+        { passive: true }
+      );
+      projectDock.addEventListener('touchend', resetDockScale);
+      projectDock.addEventListener('touchcancel', resetDockScale);
     }
 
     window.addEventListener('resize', () => {
@@ -3855,19 +3941,31 @@ document.addEventListener('DOMContentLoaded', () => {
     let curAmp = 0.16;
     let curPulse = 0.0;
 
-    window.addEventListener('pointermove', (e) => {
+    const updateOrbGaze = (clientX, clientY) => {
       const r = navOrbCanvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
-      const dx = (e.clientX - cx) / Math.max(240, window.innerWidth * 0.35);
-      const dy = (e.clientY - cy) / Math.max(200, window.innerHeight * 0.35);
+      const dx = (clientX - cx) / Math.max(240, window.innerWidth * 0.35);
+      const dy = (clientY - cy) / Math.max(200, window.innerHeight * 0.35);
       ptr.tx = Math.max(-1, Math.min(1, dx));
       ptr.ty = Math.max(-1, Math.min(1, -dy));
-    }, { passive: true });
+    };
+
+    window.addEventListener('pointermove', (e) => updateOrbGaze(e.clientX, e.clientY), { passive: true });
+    window.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches && e.touches.length) updateOrbGaze(e.touches[0].clientX, e.touches[0].clientY);
+      },
+      { passive: true }
+    );
 
     navOrbBtn.addEventListener('pointerenter', () => { ptr.hovered = true; });
     navOrbBtn.addEventListener('pointerleave', () => { ptr.hovered = false; });
+    navOrbBtn.addEventListener('touchstart', () => { ptr.hovered = true; }, { passive: true });
+    navOrbBtn.addEventListener('touchend', () => { setTimeout(() => { ptr.hovered = false; }, 220); });
+    navOrbBtn.addEventListener('touchcancel', () => { ptr.hovered = false; });
     navOrbBtn.addEventListener('focus', () => { ptr.hovered = true; });
     navOrbBtn.addEventListener('blur', () => { ptr.hovered = false; });
 
@@ -4117,4 +4215,135 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
   }
+
+  /* ==========================================================================
+     17. Universal Mobile Touch-Hover & Scratch Interactive Controller
+     Mirrors desktop :hover states onto .is-touch-hot during touch/scratch
+     ========================================================================== */
+  const TOUCH_HOVER_SELECTOR = [
+    '.project-card',
+    '.capability-card',
+    '.tool-chip',
+    '.project-tile',
+    '.project-like',
+    '.workbench__tab',
+    '.workbench__tool',
+    '.workbench__deliv',
+    '.workbench__jump',
+    '.workbench__link',
+    '.craft-tab',
+    '.craft-chip',
+    '.ux-hotspot',
+    '.craft-studio__link',
+    '.work-deck__btn',
+    '.modal__media-tab',
+    '.modal__gallery-thumb',
+    '.project-card__live',
+    '.clone-launcher',
+    '.clone-prompt-chip',
+    '.clone-voice-btn',
+    '.clone-stage__arrow',
+    '.clone-stage__zoom',
+    '.clone-dock__btn',
+    '.stage-contact-line',
+    '.btn',
+    '.email-copy-btn',
+    '.social-link',
+    '.footer__top',
+    '.theme-toggle',
+    '.menu-toggle'
+  ].join(', ');
+
+  let activeTouchEl = null;
+  let clearTouchTimer = null;
+  let touchInitX = 0;
+  let touchInitY = 0;
+  let activeScrollCard = null;
+
+  const clearTouchHot = () => {
+    clearTimeout(clearTouchTimer);
+    if (activeTouchEl) {
+      activeTouchEl.classList.remove('is-touch-hot');
+      activeTouchEl = null;
+    }
+    activeScrollCard = null;
+  };
+
+  const setTouchHot = (el) => {
+    clearTimeout(clearTouchTimer);
+    if (activeTouchEl && activeTouchEl !== el) {
+      activeTouchEl.classList.remove('is-touch-hot');
+    }
+    activeTouchEl = el || null;
+    if (activeTouchEl) {
+      activeTouchEl.classList.add('is-touch-hot');
+      if (activeTouchEl.classList.contains('project-card')) {
+        const wrap = activeTouchEl.querySelector('.project-card__media--scroll');
+        if (wrap) {
+          activeScrollCard = activeTouchEl;
+          const img = wrap.querySelector('img');
+          if (img && img.complete) {
+            const distance = Math.max(0, img.offsetHeight - wrap.clientHeight);
+            img.style.setProperty('--scroll-offset', `-${distance}px`);
+            const pxPerSec = Number(wrap.dataset.scrollSpeed) || 170;
+            const maxDur = Number(wrap.dataset.scrollMax) || 9.5;
+            const duration = Math.max(3.5, Math.min(maxDur, distance / pxPerSec));
+            img.style.setProperty('--scroll-duration', `${duration.toFixed(2)}s`);
+          }
+        }
+      }
+    }
+  };
+
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const t = e.touches[0];
+      touchInitX = t.clientX;
+      touchInitY = t.clientY;
+      const target = e.target && e.target.closest ? e.target.closest(TOUCH_HOVER_SELECTOR) : null;
+      setTouchHot(target);
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const t = e.touches[0];
+      const dx = t.clientX - touchInitX;
+      const dy = t.clientY - touchInitY;
+      const under = document.elementFromPoint(t.clientX, t.clientY);
+      const hit = under && under.closest ? under.closest(TOUCH_HOVER_SELECTOR) : null;
+
+      // Keep vertical page flings unobstructed unless scrubbing horizontally or dwelling on interactive tiles
+      if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx) * 1.45 && !(hit && hit.classList.contains('tool-chip'))) {
+        if (!activeScrollCard || Math.abs(dy) > 48) {
+          clearTouchHot();
+        }
+        return;
+      }
+
+      if (hit) {
+        setTouchHot(hit);
+      } else if (activeTouchEl && !activeScrollCard) {
+        activeTouchEl.classList.remove('is-touch-hot');
+        activeTouchEl = null;
+      }
+    },
+    { passive: true }
+  );
+
+  const scheduleTouchClear = () => {
+    clearTimeout(clearTouchTimer);
+    if (!activeTouchEl) return;
+    // Allow scrollable website/brand-profile previews on mobile time to finish scrolling after scratch/touch
+    const holdMs = activeScrollCard ? 3200 : 220;
+    clearTouchTimer = setTimeout(clearTouchHot, holdMs);
+  };
+
+  document.addEventListener('touchend', scheduleTouchClear, { passive: true });
+  document.addEventListener('touchcancel', clearTouchHot, { passive: true });
 });
