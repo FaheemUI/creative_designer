@@ -477,7 +477,117 @@ const CASE_STUDIES = {
       'Designed an authoritative brand profile balancing bold imagery, structured data points, and consistent brand typography.',
     outcome:
       'Equips the brand with a cohesive credential deck for B2B and partner outreach.'
+  },
+  'carousel-mak-home': {
+    title: 'MAK Home — Instagram Carousels',
+    category: 'Instagram Carousel',
+    year: '1 Carousel · 3 Slides',
+    subtitle: 'Swipe-ready Instagram product carousels crafted for MAK Home.',
+    image: 'assets/carousels/mak-home-01.webp',
+    carousels: [
+      {
+        title: 'Emerald Luxe Accent Chair',
+        subtitle: 'Seamless 3-slide product spotlight',
+        slides: [
+          'assets/carousels/mak-home-01.webp',
+          'assets/carousels/mak-home-02.webp',
+          'assets/carousels/mak-home-03.webp'
+        ]
+      }
+    ],
+    client: 'MAK Home',
+    role: 'Art Direction & Carousel Design',
+    deliverables: '1080×1350 Seamless Instagram Carousels (4:5)',
+    overview:
+      'Grouped brand carousel collection for MAK Home. Each deck highlights product craftsmanship, materials, and seamless slide-to-slide continuity tailored for Instagram discovery.',
+    outcome:
+      'Click any carousel deck to inspect every slide fullscreen with swipe controls and likes.'
   }
+};
+
+/* Icon-only tool badges rendered inside "Tools & Deliverables" on every project */
+const TOOL_ICONS = {
+  figma: { src: 'assets/logos/figma.svg', alt: 'Figma' },
+  photoshop: { src: 'assets/logos/photoshop.svg', alt: 'Adobe Photoshop' },
+  illustrator: { src: 'assets/logos/illustrator.svg', alt: 'Adobe Illustrator' },
+  indesign: { src: 'assets/logos/adobeindesign.svg', alt: 'Adobe InDesign' },
+  canva: { src: 'assets/logos/canva.png', alt: 'Canva' },
+  framer: { src: 'assets/logos/framer.svg', alt: 'Framer' },
+  webflow: { src: 'assets/logos/webflow.svg', alt: 'Webflow' },
+  spline: { src: 'assets/logos/spline.png', alt: 'Spline' },
+  premiere: { src: 'assets/logos/premiere.svg', alt: 'Adobe Premiere Pro' },
+  aftereffects: { src: 'assets/logos/aftereffects.svg', alt: 'Adobe After Effects' },
+  davinci: { src: 'assets/logos/davinci.svg', alt: 'DaVinci Resolve' },
+  capcut: { src: 'assets/logos/capcut.svg', alt: 'CapCut', invert: true },
+  higgsfield: { src: 'assets/logos/higgsfield.png', alt: 'Higgsfield' },
+  gemini: { src: 'assets/logos/gemini.svg', alt: 'Gemini' },
+  googleflow: { src: 'assets/logos/google-flow.png', alt: 'Google Flow', round: true },
+  googleaistudio: { src: 'assets/logos/google-ai-studio.png', alt: 'Google AI Studio' }
+};
+
+const PROJECT_TOOLS_BY_ID = {
+  'video-ai': ['higgsfield', 'premiere', 'davinci'],
+  'video-influencer': ['premiere', 'aftereffects', 'capcut'],
+  'video-motion': ['aftereffects', 'davinci', 'premiere'],
+  'profile-explorex': ['indesign', 'illustrator', 'photoshop'],
+  'profile-markhor': ['indesign', 'illustrator', 'photoshop']
+};
+
+const PROJECT_TOOLS_BY_CATEGORY = {
+  'UI/UX & Web': ['figma', 'photoshop'],
+  'Graphic Design': ['photoshop', 'illustrator'],
+  'Instagram Carousel': ['photoshop', 'illustrator'],
+  'Video & Motion': ['premiere', 'aftereffects', 'davinci'],
+  'Brand Profile': ['indesign', 'illustrator', 'photoshop']
+};
+
+const getProjectToolKeys = (projectId, data) => {
+  if (data && Array.isArray(data.tools) && data.tools.length) return data.tools;
+  if (projectId && PROJECT_TOOLS_BY_ID[projectId]) return PROJECT_TOOLS_BY_ID[projectId];
+  if (data && data.category && PROJECT_TOOLS_BY_CATEGORY[data.category]) {
+    return PROJECT_TOOLS_BY_CATEGORY[data.category];
+  }
+  return ['photoshop', 'illustrator'];
+};
+
+const renderDeliverablesWithTools = (targetEl, projectId, data) => {
+  if (!targetEl) return;
+  targetEl.innerHTML = '';
+
+  const text = document.createElement('span');
+  text.className = 'spec__deliverables-text';
+  text.textContent = (data && data.deliverables) || '—';
+  targetEl.appendChild(text);
+
+  const keys = getProjectToolKeys(projectId, data).filter((k) => Boolean(TOOL_ICONS[k]));
+  if (!keys.length) return;
+
+  const row = document.createElement('span');
+  row.className = 'spec__tools';
+  row.setAttribute('aria-label', 'Tools used');
+
+  keys.forEach((key) => {
+    const tool = TOOL_ICONS[key];
+    const badge = document.createElement('span');
+    badge.className = 'spec__tool-icon';
+    badge.title = tool.alt;
+    badge.setAttribute('aria-label', tool.alt);
+
+    const img = document.createElement('img');
+    img.src = tool.src;
+    img.alt = tool.alt;
+    img.width = 18;
+    img.height = 18;
+    img.loading = 'lazy';
+    const classes = ['tool-chip__logo'];
+    if (tool.invert) classes.push('tool-chip__logo--invert');
+    if (tool.round) classes.push('tool-chip__logo--round');
+    img.className = classes.join(' ');
+    badge.appendChild(img);
+    row.appendChild(badge);
+  });
+
+  targetEl.appendChild(row);
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -680,7 +790,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     document.getElementById('modal-client').textContent = data.client;
     document.getElementById('modal-role').textContent = data.role;
-    document.getElementById('modal-deliverables').textContent = data.deliverables;
+    renderDeliverablesWithTools(document.getElementById('modal-deliverables'), projectId, data);
     document.getElementById('modal-overview').textContent = data.overview;
     document.getElementById('modal-outcome').textContent = data.outcome;
 
@@ -710,11 +820,11 @@ document.addEventListener('DOMContentLoaded', () => {
       openModal(card.dataset.projectId);
     };
     card.addEventListener('click', (e) => {
-      if (e.target.closest('a')) return; // live-site link inside the card
+      if (e.target.closest('a, .cstack-next, .cstack-toggle')) return; // interactive controls inside the card
       openCard();
     });
     card.addEventListener('keydown', (e) => {
-      if (e.target.closest('a')) return;
+      if (e.target.closest('a, .cstack-next, .cstack-toggle')) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         openCard();
@@ -2877,13 +2987,15 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       ai: {
         name: 'AI & Vibe Coding',
-        exp: '20-Tool Production Stack',
+        exp: '22-Tool Production Stack',
         linkText: 'Try AI Clone →',
         linkHref: 'clone.html',
         tools: [
           { id: 'cursor', name: 'Cursor', logo: 'cursor.svg', cls: 'tool-chip__logo--invert', role: 'AI-native code editor for shipping interactive web portfolios and custom UIs.' },
           { id: 'claude', name: 'Claude', logo: 'claude.svg', role: 'Architecture reasoning, copy refinement, and clean front-end iteration.' },
           { id: 'gemini', name: 'Gemini', logo: 'gemini.svg', role: 'Multimodal reasoning, voice synthesis, and live AI portfolio guides.' },
+          { id: 'googleflow', name: 'Google Flow', logo: 'google-flow.png', cls: 'tool-chip__logo--round', role: 'AI filmmaking and cinematic scene generation for creative storytelling.' },
+          { id: 'googleaistudio', name: 'Google AI Studio', logo: 'google-ai-studio.png', role: 'Rapid app building, prototyping, and deploying AI-powered web experiences.' },
           { id: 'chatgpt', name: 'ChatGPT', logo: 'chatgpt.svg', cls: 'tool-chip__logo--invert', role: 'Rapid ideation, content structuring, and automation scripting.' },
           { id: 'higgsfield', name: 'Higgsfield', logo: 'higgsfield.png', role: 'AI-assisted commercial video scenes and kinetic visual exploration.' },
           { id: 'opencode', name: 'OpenCode', logo: 'opencode.svg', cls: 'tool-chip__logo--round', role: 'Terminal coding workflows and fast multi-file prototyping.' },
@@ -2891,9 +3003,9 @@ document.addEventListener('DOMContentLoaded', () => {
           { id: 'antigravity', name: 'Antigravity', logo: 'antigravity.svg', role: 'Agentic full-stack building and visual layout exploration.' }
         ],
         deliverables: [
-          { title: 'Interactive Web Prototypes', tools: ['cursor', 'claude', 'antigravity'], note: 'Turning static Figma directions into live, cursor-reactive web builds.' },
-          { title: 'AI Commercial & Visual Experiments', tools: ['higgsfield', 'gemini', 'chatgpt'], note: 'Exploring AI-assisted video scenes and rapid campaign concepts.' },
-          { title: 'Portfolio & Custom AI Guides', tools: ['gemini', 'cursor', 'opencode', 'freebuff'], note: 'Powering live interactive experiences like Faheem’s voice clone.' }
+          { title: 'Interactive Web Prototypes', tools: ['cursor', 'claude', 'antigravity', 'googleaistudio'], note: 'Turning static Figma directions into live, cursor-reactive web builds.' },
+          { title: 'AI Commercial & Visual Experiments', tools: ['higgsfield', 'googleflow', 'gemini', 'chatgpt'], note: 'Exploring AI-assisted video scenes and rapid campaign concepts.' },
+          { title: 'Portfolio & Custom AI Guides', tools: ['gemini', 'googleaistudio', 'cursor', 'opencode', 'freebuff'], note: 'Powering live interactive experiences like Faheem’s voice clone.' }
         ]
       }
     };
@@ -3038,6 +3150,7 @@ document.addEventListener('DOMContentLoaded', () => {
       all: { short: 'All', kicker: 'All Disciplines' },
       uiux: { short: 'UI/UX', kicker: 'UI/UX Design' },
       design: { short: 'Graphic', kicker: 'Graphic Design' },
+      carousel: { short: 'Carousels', kicker: 'Instagram Carousel' },
       editing: { short: 'Motion', kicker: 'Video & Motion' },
       profile: { short: 'Profiles', kicker: 'Brand Profile' }
     };
@@ -3575,6 +3688,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const getProjectFiles = (data) => {
     const files = [];
+    if (data && Array.isArray(data.carousels) && data.carousels.length) {
+      data.carousels.forEach((set) => {
+        if (!set || !Array.isArray(set.slides)) return;
+        set.slides.forEach((src, sIdx) => {
+          const num = String(sIdx + 1).padStart(2, '0');
+          files.push({
+            src,
+            label: `${set.title || 'Carousel'} — Slide ${num}`,
+            type: 'image',
+            carouselTitle: set.title || 'Carousel'
+          });
+        });
+      });
+    }
     if (data && Array.isArray(data.gallery)) {
       data.gallery.forEach((src) => files.push({ src, label: cleanFileLabel(src), type: 'image' }));
     }
@@ -3582,6 +3709,128 @@ document.addEventListener('DOMContentLoaded', () => {
       data.videos.forEach((v) => files.push({ src: v.src, label: v.label || cleanFileLabel(v.src), type: 'video' }));
     }
     return files;
+  };
+
+  /* Reusable Auto-Stepping Stacked Carousel Deck controller (.cstack) */
+  const initCarouselStack = (deck, extraResetTarget = null) => {
+    if (!deck || deck.dataset.cstackReady === '1') return;
+    const layersWrap = deck.querySelector('.cstack__layers');
+    const cards = layersWrap ? Array.from(layersWrap.querySelectorAll('.cstack__card')) : [];
+    if (!cards.length) return;
+    deck.dataset.cstackReady = '1';
+
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const counterEl = deck.querySelector('.cstack__counter');
+    const progressEl = deck.querySelector('.cstack__progress-fill');
+    const toggleBtn = deck.querySelector('.cstack-toggle');
+    const nextBtn = deck.querySelector('.cstack-next');
+    const stepMs = Math.max(1000, Number(deck.dataset.interval) || 2100);
+
+    let index = 0;
+    let playing = false;
+    let timer = null;
+
+    const syncPositions = () => {
+      const total = cards.length;
+      cards.forEach((card, i) => {
+        const offset = (i - index + total) % total;
+        card.dataset.depth = offset <= 3 ? String(offset) : 'back';
+      });
+      if (counterEl) {
+        counterEl.textContent = `${pad2(index + 1)} / ${pad2(total)}`;
+      }
+    };
+
+    const resetProgress = () => {
+      if (!progressEl) return;
+      progressEl.style.transition = 'none';
+      progressEl.style.transform = 'scaleX(0)';
+      void progressEl.offsetWidth;
+      if (playing) {
+        progressEl.style.transition = `transform ${stepMs}ms linear`;
+        progressEl.style.transform = 'scaleX(1)';
+      }
+    };
+
+    const syncToggle = () => {
+      if (!toggleBtn) return;
+      toggleBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      toggleBtn.textContent = playing ? 'Pause' : 'Play';
+    };
+
+    const start = () => {
+      if (playing) return;
+      playing = true;
+      deck.classList.add('is-active');
+      syncToggle();
+      resetProgress();
+      timer = window.setInterval(() => {
+        index = (index + 1) % cards.length;
+        syncPositions();
+        resetProgress();
+      }, stepMs);
+    };
+
+    const stop = (resetToCover = false) => {
+      playing = false;
+      deck.classList.remove('is-active');
+      syncToggle();
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      if (progressEl) {
+        progressEl.style.transition = 'none';
+        progressEl.style.transform = 'scaleX(0)';
+      }
+      if (resetToCover && index !== 0) {
+        index = 0;
+        syncPositions();
+      }
+    };
+
+    const hostCard = deck.closest('.project-card, .project-carousel-tile') || deck;
+    hostCard.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') start();
+    });
+    hostCard.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') stop(true);
+    });
+
+    const resetContainer = extraResetTarget || deck.closest('#work-carousels');
+    if (resetContainer) {
+      resetContainer.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse') stop(true);
+      });
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (playing) stop(false);
+        else start();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        index = (index + 1) % cards.length;
+        syncPositions();
+        if (playing) {
+          window.clearInterval(timer);
+          resetProgress();
+          timer = window.setInterval(() => {
+            index = (index + 1) % cards.length;
+            syncPositions();
+            resetProgress();
+          }, stepMs);
+        }
+      });
+    }
+
+    syncPositions();
+    syncToggle();
   };
 
   const getLiked = () =>
@@ -3791,6 +4040,124 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function buildProjectGrid(data, files) {
       projectGrid.innerHTML = '';
+      const hasCarousels = Boolean(data && Array.isArray(data.carousels) && data.carousels.length);
+      projectGrid.classList.toggle('project-grid--carousels', hasCarousels);
+
+      if (hasCarousels) {
+        let cursor = 0;
+        data.carousels.forEach((set, setIdx) => {
+          const slides = Array.isArray(set.slides) ? set.slides : [];
+          if (!slides.length) return;
+          const startIndex = cursor;
+          cursor += slides.length;
+
+          const tile = document.createElement('article');
+          tile.className = 'project-tile project-carousel-tile';
+          tile.style.animationDelay = `${Math.min(setIdx * 65, 320)}ms`;
+          tile.tabIndex = 0;
+          tile.setAttribute('role', 'button');
+          tile.setAttribute('aria-label', `Open ${set.title || 'carousel'} fullscreen (${slides.length} slides)`);
+
+          const deck = document.createElement('div');
+          deck.className = 'cstack';
+          deck.dataset.interval = '2100';
+
+          const progress = document.createElement('div');
+          progress.className = 'cstack__progress';
+          progress.setAttribute('aria-hidden', 'true');
+          const progressFill = document.createElement('span');
+          progressFill.className = 'cstack__progress-fill';
+          progress.appendChild(progressFill);
+          deck.appendChild(progress);
+
+          const layers = document.createElement('div');
+          layers.className = 'project-card__media cstack__layers';
+          slides.forEach((src, i) => {
+            const card = document.createElement('div');
+            card.className = 'cstack__card';
+            card.dataset.depth = i <= 3 ? String(i) : 'back';
+            const img = document.createElement('img');
+            img.src = encodeURI(src);
+            img.alt = `${set.title || data.title} — slide ${i + 1}`;
+            img.loading = 'lazy';
+            card.appendChild(img);
+            layers.appendChild(card);
+          });
+          deck.appendChild(layers);
+
+          const hud = document.createElement('div');
+          hud.className = 'cstack__hud';
+          const counter = document.createElement('span');
+          counter.className = 'mono-label cstack__counter';
+          counter.textContent = `01 / ${String(slides.length).padStart(2, '0')}`;
+          const actions = document.createElement('div');
+          actions.className = 'cstack__actions';
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'mono-label cstack-toggle';
+          toggleBtn.setAttribute('aria-pressed', 'false');
+          toggleBtn.setAttribute('aria-label', 'Play or pause carousel preview');
+          toggleBtn.textContent = 'Play';
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'mono-label cstack-next';
+          nextBtn.setAttribute('aria-label', 'Next slide');
+          nextBtn.innerHTML = 'Next &rarr;';
+          actions.appendChild(toggleBtn);
+          actions.appendChild(nextBtn);
+          hud.appendChild(counter);
+          hud.appendChild(actions);
+          deck.appendChild(hud);
+
+          const info = document.createElement('div');
+          info.className = 'project-carousel-tile__info';
+          const top = document.createElement('div');
+          top.className = 'project-carousel-tile__top';
+          const h3 = document.createElement('h3');
+          h3.className = 'project-carousel-tile__title';
+          h3.textContent = set.title || `Carousel ${setIdx + 1}`;
+          const likeBtn = document.createElement('button');
+          likeBtn.type = 'button';
+          likeBtn.className = 'project-like project-like--inline';
+          likeBtn.setAttribute('aria-pressed', 'false');
+          likeBtn.setAttribute('aria-label', `Like ${set.title || 'carousel'}`);
+          likeBtn.innerHTML = LIKE_SVG;
+          likeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleProjectLike(startIndex, likeBtn);
+          });
+          projectLikeEntries.push({ btn: likeBtn, index: () => startIndex });
+          top.appendChild(h3);
+          top.appendChild(likeBtn);
+          info.appendChild(top);
+
+          const meta = document.createElement('p');
+          meta.className = 'project-carousel-tile__meta';
+          meta.textContent = `${slides.length} slides${set.subtitle ? ` · ${set.subtitle}` : ''}`;
+          info.appendChild(meta);
+
+          tile.appendChild(deck);
+          tile.appendChild(info);
+
+          const openCarouselFs = () => openProjectFs(startIndex, 1);
+          tile.addEventListener('click', (e) => {
+            if (e.target.closest('.cstack-next, .cstack-toggle, .project-like')) return;
+            openCarouselFs();
+          });
+          tile.addEventListener('keydown', (e) => {
+            if (e.target.closest('.cstack-next, .cstack-toggle, .project-like')) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openCarouselFs();
+            }
+          });
+
+          projectGrid.appendChild(tile);
+          initCarouselStack(deck, projectGrid);
+        });
+        return;
+      }
+
       files.forEach((file, index) => {
         const tile = document.createElement('article');
         tile.className = 'project-tile';
@@ -3922,7 +4289,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (projectViewCategory) projectViewCategory.textContent = data.category || '';
       if (detailClient) detailClient.textContent = data.client || '—';
       if (detailRole) detailRole.textContent = data.role || '—';
-      if (detailDeliverables) detailDeliverables.textContent = data.deliverables || '—';
+      if (detailDeliverables) renderDeliverablesWithTools(detailDeliverables, projectId, data);
       if (detailOverview) detailOverview.textContent = data.overview || '';
       if (detailOutcome) detailOutcome.textContent = data.outcome || '';
 
@@ -4813,5 +5180,13 @@ document.addEventListener('DOMContentLoaded', () => {
       actions.appendChild(ownerLink);
     }
   })();
+
+  /* ==========================================================================
+     20. Auto-Stepping Stacked Carousel Decks (.cstack on Archive page)
+     Fans out peeking 4:5 cards and auto-steps on hover (desktop) or Play tap.
+     ========================================================================== */
+  document.querySelectorAll('.cstack').forEach((deck) => {
+    initCarouselStack(deck);
+  });
 });
 

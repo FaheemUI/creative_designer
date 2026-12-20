@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carousel Showcase Lab &mdash; Faheem J</title>
+  <meta name="description" content="Interactive comparison page testing five showcase layouts for Instagram carousel creative work." />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+  <script>
+    try {
+      if (localStorage.getItem('fj-theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261220b" />
+</head>
+<body class="cl-page">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <div class="header__left">
+        <a href="index.html" class="brand" aria-label="Faheem J Home">
+          <img class="brand__mark" src="assets/img/logo.png" alt="" width="30" height="30" />
+          <span class="brand__name">Faheem J</span>
+        </a>
+      </div>
+
+      <div class="header__right">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.2" />
+            <path d="M8 1.2v1.7M8 13.1v1.7M14.8 8h-1.7M2.9 8H1.2M12.8 3.2l-1.2 1.2M4.4 11.6l-1.2 1.2M12.8 12.8l-1.2-1.2M4.4 4.4 3.2 3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.6 9.7A5.7 5.7 0 0 1 6.3 2.4a5.7 5.7 0 1 0 7.3 7.3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <a href="archive.html" class="btn btn--ghost btn--sm header-cta">
+          <span>Back to Archive</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="cl-main">
+    <section class="container cl-hero">
+      <span class="mono-label section-kicker">Sandbox &middot; Preview Only</span>
+      <h1 class="cl-title">Carousel <em class="serif-italic">Showcase</em> Lab</h1>
+      <p class="cl-sub">
+        Five interactive ways to present Instagram carousel work using your real 4:5 creatives. Test each one on desktop and mobile, then tell me which direction to move into your live portfolio.
+      </p>
+
+      <div class="cl-controls">
+        <div class="cl-switcher" role="tablist" aria-label="Sample brand dataset">
+          <button type="button" class="cl-switcher__btn is-active" role="tab" aria-selected="true" data-dataset="skill-masters">
+            Skill Masters <span class="cl-switcher__count">5</span>
+          </button>
+          <button type="button" class="cl-switcher__btn" role="tab" aria-selected="false" data-dataset="evara">
+            Evara <span class="cl-switcher__count">6</span>
+          </button>
+        </div>
+
+        <nav class="cl-jumps" aria-label="Jump to concept">
+          <a href="#opt-1" class="mono-label cl-jump">01 Swipe</a>
+          <a href="#opt-2" class="mono-label cl-jump">02 Strip</a>
+          <a href="#opt-3" class="mono-label cl-jump">03 IG Frame</a>
+          <a href="#opt-4" class="mono-label cl-jump">04 Stack</a>
+          <a href="#opt-5" class="mono-label cl-jump">05 Hybrid</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 01: Interactive Swipe Deck -->
+    <section class="container cl-section" id="opt-1">
+      <div class="cl-section__head">
+        <div>
+          <span class="mono-label cl-num">Option 01</span>
+          <h2 class="cl-section__title">Interactive <em class="serif-italic">Swipe Deck</em></h2>
+        </div>
+        <p class="cl-section__desc">
+          Inline preview card with drag/swipe physics, subtle arrow controls, dots, and a crisp slide counter. Minimal chrome, feels native on mobile.
+        </p>
+      </div>
+
+      <div class="cl-stage cl-stage--center">
+        <article class="cl-swipe-card" id="swipe-card">
+          <div class="cl-swipe-card__viewport">
+            <div class="cl-swipe-card__track" id="swipe-track" role="region" aria-label="Swipe carousel slides"></div>
+            <button type="button" class="cl-arrow cl-arrow--prev" id="swipe-prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="cl-arrow cl-arrow--next" id="swipe-next" aria-label="Next slide">&rarr;</button>
+            <span class="mono-label cl-counter-pill" id="swipe-counter">01 / 05</span>
+          </div>
+
+          <div class="cl-swipe-card__foot">
+            <div>
+              <h3 class="cl-card-title" data-bind="title">Skill Masters</h3>
+              <p class="cl-card-meta" data-bind="subtitle">Instagram Carousel &middot; 4:5</p>
+            </div>
+            <div class="cl-dots" id="swipe-dots" aria-label="Slide indicators"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 02: Seamless Panoramic Strip -->
+    <section class="cl-section cl-section--bleed" id="opt-2">
+      <div class="container cl-section__head">
+        <div>
+          <span class="mono-label cl-num">Option 02</span>
+          <h2 class="cl-section__title">Seamless <em class="serif-italic">Panoramic Strip</em></h2>
+        </div>
+        <div class="cl-section__aside">
+          <p class="cl-section__desc">
+            Drag horizontally to inspect slide-to-slide continuity edge-to-edge. Toggle between seamless zero-gap and spaced frames.
+          </p>
+          <div class="cl-inline-tools">
+            <button type="button" class="btn btn--ghost btn--sm" id="strip-gap-toggle" aria-pressed="true">
+              <span>Seamless: On</span>
+            </button>
+            <span class="mono-label cl-strip-readout" id="strip-readout">Drag or scroll &rarr;</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cl-strip-wrap">
+        <div class="cl-strip is-seamless" id="strip-track" role="region" aria-label="Horizontal panoramic carousel strip"></div>
+      </div>
+    </section>
+
+    <!-- 03: Interactive Instagram Post Frame -->
+    <section class="container cl-section" id="opt-3">
+      <div class="cl-section__head">
+        <div>
+          <span class="mono-label cl-num">Option 03</span>
+          <h2 class="cl-section__title">Instagram <em class="serif-italic">Post Frame</em></h2>
+        </div>
+        <p class="cl-section__desc">
+          Presents the sequence in a quiet, editorial mock post frame with swipe navigation, interactive heart counter, bookmark toggle, and collapsible caption.
+        </p>
+      </div>
+
+      <div class="cl-stage cl-stage--center">
+        <article class="cl-ig-frame">
+          <header class="cl-ig-frame__head">
+            <div class="cl-ig-frame__avatar" id="ig-avatar">SM</div>
+            <div class="cl-ig-frame__identity">
+              <strong id="ig-handle">skillmasters.in</strong>
+              <span id="ig-loc">Carousel Concept &middot; 4:5</span>
+            </div>
+            <span class="mono-label cl-ig-frame__badge" id="ig-badge">1 / 5</span>
+          </header>
+
+          <div class="cl-ig-frame__media">
+            <div class="cl-ig-frame__track" id="ig-track"></div>
+            <button type="button" class="cl-arrow cl-arrow--prev" id="ig-prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="cl-arrow cl-arrow--next" id="ig-next" aria-label="Next slide">&rarr;</button>
+          </div>
+
+          <div class="cl-ig-frame__bar">
+            <div class="cl-ig-frame__left-actions">
+              <button type="button" class="cl-icon-btn" id="ig-like-btn" aria-pressed="false" aria-label="Like carousel">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </button>
+              <span class="mono-label cl-ig-likes" id="ig-likes-count">128 likes</span>
+            </div>
+
+            <div class="cl-dots" id="ig-dots" aria-label="Post slide indicators"></div>
+
+            <button type="button" class="cl-icon-btn" id="ig-save-btn" aria-pressed="false" aria-label="Save carousel">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="cl-ig-frame__caption">
+            <p id="ig-caption-text" class="is-clamped"></p>
+            <button type="button" class="cl-caption-toggle mono-label" id="ig-caption-toggle">More</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04: Auto-Stepping Stacked Deck -->
+    <section class="container cl-section" id="opt-4">
+      <div class="cl-section__head">
+        <div>
+          <span class="mono-label cl-num">Option 04</span>
+          <h2 class="cl-section__title">Auto-Stepping <em class="serif-italic">Stacked Deck</em></h2>
+        </div>
+        <div class="cl-section__aside">
+          <p class="cl-section__desc">
+            Shows Slide 1 on top with peeking cards behind it. Hover (or tap on mobile) to fan the stack out and automatically step through every slide.
+          </p>
+          <span class="mono-label cl-stack-hint" id="stack-status">Hover or tap card to play</span>
+        </div>
+      </div>
+
+      <div class="cl-stage cl-stage--center">
+        <div class="cl-stack" id="stack-deck" tabindex="0" role="button" aria-label="Interactive stacked carousel deck. Hover or click to step through slides.">
+          <div class="cl-stack__progress" aria-hidden="true">
+            <span class="cl-stack__progress-fill" id="stack-progress"></span>
+          </div>
+          <div class="cl-stack__layers" id="stack-layers"></div>
+          <div class="cl-stack__hud">
+            <span class="mono-label" id="stack-counter">01 / 05</span>
+            <button type="button" class="mono-label cl-stack__step" id="stack-next">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05: Hybrid Hook + Breakdown View -->
+    <section class="container cl-section" id="opt-5">
+      <div class="cl-section__head">
+        <div>
+          <span class="mono-label cl-num">Option 05</span>
+          <h2 class="cl-section__title">Hybrid <em class="serif-italic">Hook + Breakdown</em></h2>
+        </div>
+        <p class="cl-section__desc">
+          Keeps the grid calm with just Slide 1 and a slide count tag. Opening the card launches a viewer with a one-tap switch between <strong>Swipe View</strong> and <strong>Strip Overview</strong>.
+        </p>
+      </div>
+
+      <div class="cl-stage cl-stage--center">
+        <article class="cl-hybrid-card" id="hybrid-open-card" tabindex="0" role="button" aria-label="Open Hybrid carousel preview">
+          <div class="cl-hybrid-card__media">
+            <img id="hybrid-cover" src="" alt="" />
+            <span class="mono-label cl-hybrid-card__tag" id="hybrid-tag">Carousel &middot; 5 Slides</span>
+          </div>
+          <div class="cl-hybrid-card__foot">
+            <div>
+              <h3 class="cl-card-title" data-bind="title">Skill Masters</h3>
+              <p class="cl-card-meta" data-bind="subtitle">Instagram Carousel &middot; 4:5</p>
+            </div>
+            <button type="button" class="btn btn--primary btn--sm" id="hybrid-open-btn">
+              <span>Open Preview</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hybrid Viewer Modal -->
+  <div class="cl-modal" id="hybrid-modal" role="dialog" aria-modal="true" aria-labelledby="hybrid-modal-title" hidden>
+    <div class="cl-modal__backdrop" id="hybrid-modal-backdrop"></div>
+    <div class="cl-modal__dialog">
+      <header class="cl-modal__head">
+        <div>
+          <span class="mono-label" id="hybrid-modal-kicker">Carousel Preview</span>
+          <h2 class="cl-modal__title" id="hybrid-modal-title">Skill Masters</h2>
+        </div>
+
+        <div class="cl-modal__controls">
+          <div class="cl-mode-toggle" role="tablist" aria-label="Viewer layout mode">
+            <button type="button" class="cl-mode-toggle__btn is-active" role="tab" aria-selected="true" data-mode="swipe">Swipe View</button>
+            <button type="button" class="cl-mode-toggle__btn" role="tab" aria-selected="false" data-mode="strip">Strip Overview</button>
+          </div>
+          <button type="button" class="cl-modal__close" id="hybrid-modal-close" aria-label="Close preview">&times;</button>
+        </div>
+      </header>
+
+      <div class="cl-modal__body">
+        <div class="cl-modal-swipe" id="hybrid-modal-swipe">
+          <div class="cl-modal-swipe__viewport">
+            <div class="cl-modal-swipe__track" id="hybrid-modal-track"></div>
+            <button type="button" class="cl-arrow cl-arrow--prev" id="hybrid-prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="cl-arrow cl-arrow--next" id="hybrid-next" aria-label="Next slide">&rarr;</button>
+          </div>
+          <div class="cl-modal-swipe__meta">
+            <div class="cl-dots" id="hybrid-dots"></div>
+            <span class="mono-label" id="hybrid-counter">01 / 05</span>
+          </div>
+        </div>
+
+        <div class="cl-modal-strip" id="hybrid-modal-strip" hidden>
+          <div class="cl-modal-strip__grid" id="hybrid-strip-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="mono-label">&copy; 2026 Faheem J. Carousel Lab Preview.</span>
+      <a href="archive.html" class="mono-label footer__top">Back to Archive &uarr;</a>
+    </div>
+  </footer>
+
+  <script src="carousels-lab.js?v=20261220b"></script>
+</body>
+</html>

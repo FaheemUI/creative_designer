@@ -135,6 +135,17 @@
       href: 'archive.html',
       cta: 'See All Branding'
     },
+    'carousel-mak-home': {
+      kicker: 'Instagram Carousels · Swipe Stories',
+      title: 'MAK Home — Emerald Luxe Accent Chair',
+      desc: 'A 3-slide seamless 4:5 Instagram product carousel inside the new Swipe Stories brand deck — built for slide-to-slide continuity, interactive hover stepping, and fullscreen inspection.',
+      tags: ['Carousel', '3 Slides', '4:5'],
+      type: 'image',
+      src: 'assets/carousels/mak-home-01.webp',
+      alt: 'MAK Home Emerald Luxe Accent Chair Instagram carousel cover slide',
+      href: 'archive.html#work-carousels',
+      cta: 'View Swipe Stories'
+    },
     'video-ai': {
       kicker: 'Video & AI Production',
       title: 'AI Commercial Video',
@@ -190,7 +201,7 @@
     skills: {
       kicker: 'Skills & Software',
       title: 'Design, Motion & Vibe Coding Stack',
-      desc: '20 tools across UI/UX & web design, video editing & motion graphics, and AI-assisted vibe coding workflows.',
+      desc: '22 tools across UI/UX & web design, video editing & motion graphics, and AI-assisted vibe coding workflows.',
       tags: ['Figma', 'Premiere Pro', 'DaVinci Resolve', 'Cursor', 'Claude'],
       type: 'custom',
       customMode: 'skills',
@@ -230,6 +241,7 @@
     ecoline: 'branding',
     evara: 'branding',
     zavora: 'branding',
+    'carousel-mak-home': 'carousels',
     'video-ai': 'video',
     'video-influencer': 'video',
     'video-motion': 'video',
@@ -294,6 +306,8 @@
             ['chatgpt.svg', 'ChatGPT', 'tool-chip__logo--invert'],
             ['claude.svg', 'Claude'],
             ['gemini.svg', 'Gemini'],
+            ['google-flow.png', 'Google Flow', 'tool-chip__logo--round'],
+            ['google-ai-studio.png', 'Google AI Studio'],
             ['higgsfield.png', 'Higgsfield'],
             ['cursor.svg', 'Cursor', 'tool-chip__logo--invert'],
             ['opencode.svg', 'OpenCode', 'tool-chip__logo--round'],
@@ -1205,9 +1219,15 @@
         stageId: /derma|skin/.test(q) ? 'dermatology' : /music|school/.test(q) ? 'music' : /forest|resort/.test(q) ? 'forest' : 'healthcare'
       };
     }
-    if (/tool|software|stack|figma|cursor|canva|capcut|opencode|freebuff/.test(q)) {
+    if (/carousel|swipe stor|mak home|mak-home|emerald luxe|accent chair|instagram slide/.test(q)) {
       return {
-        reply: "I design in Figma, Photoshop, Illustrator, InDesign, Canva, Framer, Webflow, and Spline, cut video in Premiere Pro, DaVinci Resolve, After Effects, and CapCut, and vibe code with Cursor, OpenCode, Freebuff, Claude, Gemini, and ChatGPT.",
+        reply: "I just added a dedicated Swipe Stories section for Instagram Carousels — starting with MAK Home's 3-slide Emerald Luxe Accent Chair spotlight, grouped inside a multi-carousel brand deck. I've pulled the cover slide onto the stage.",
+        stageId: 'carousel-mak-home'
+      };
+    }
+    if (/tool|software|stack|figma|cursor|canva|capcut|opencode|freebuff|google flow|ai studio/.test(q)) {
+      return {
+        reply: "I work across 22 tools: Figma, Photoshop, Illustrator, InDesign, Canva, Framer, Webflow, and Spline for design; Premiere Pro, DaVinci Resolve, After Effects, and CapCut for video; and ChatGPT, Claude, Gemini, Google Flow, Google AI Studio, Higgsfield, Cursor, OpenCode, Freebuff, and Antigravity for AI and vibe coding.",
         stageId: 'skills'
       };
     }
